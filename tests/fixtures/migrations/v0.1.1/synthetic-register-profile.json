@@ -1,0 +1,62 @@
+{
+  "schemaVersion": 1,
+  "profileId": "synthetic.v011-profile",
+  "displayName": "Synthetic \u0022migration\u0022 profile",
+  "icFamily": "synthetic-family",
+  "icScope": [
+    "SYNTH-A",
+    "SYNTH-B"
+  ],
+  "firmwareScope": {
+    "expression": "\u003E=1.2 \u003C2.0"
+  },
+  "addresses": {
+    "eventBufferBase": 630784,
+    "commonBufferBase": 585984,
+    "historyBase": 632832
+  },
+  "registers": [
+    {
+      "region": "eventBuffer",
+      "offset": 97,
+      "name": "Synthetic state",
+      "meaning": "synthetic_state"
+    },
+    {
+      "region": "commonBuffer",
+      "offset": 18,
+      "name": "Synthetic \u0022raw\u0022 register",
+      "meaning": "raw_only"
+    },
+    {
+      "region": "history",
+      "offset": 37,
+      "name": "Synthetic history",
+      "meaning": "Line 1\nLine 2"
+    }
+  ],
+  "commands": [
+    {
+      "region": "eventBuffer",
+      "registerOffset": 81,
+      "opcode": 36,
+      "name": "Synthetic confirmed command",
+      "confirmed": true
+    },
+    {
+      "region": "commonBuffer",
+      "registerOffset": 18,
+      "opcode": 165,
+      "name": "Synthetic unconfirmed command",
+      "confirmed": false
+    },
+    {
+      "region": "history",
+      "registerOffset": 38,
+      "opcode": 231,
+      "name": "Synthetic history command",
+      "confirmed": true
+    }
+  ],
+  "contentSha256": "5c91fd567609e1a60c56f9184461086132d14acdb36c70837eeb934e53ffaf57"
+}
