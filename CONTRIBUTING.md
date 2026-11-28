@@ -203,7 +203,17 @@ stay local.
 
 ## Temporary files
 
-Tests use the system temporary path. The gate and packaging scripts write
-under the ignored `artifacts/` folder and reset their own subfolders there, so
-run one of them at a time per checkout. Put any other scratch output in the
-ignored `out/` folder or outside the repository.
+New test code does not call `Path.GetTempPath`, `Path.GetTempFileName` or
+`Directory.CreateTempSubdirectory`; the `health` check rejects them.
+
+Core testing rule 4 requires `TestWorkspace` from `Nvt.Core.TestSupport` for
+test files. Temporary exception: no Core release ships that package yet. Until
+one does, a test that needs files makes a uniquely named folder under
+`AppContext.BaseDirectory` and removes it when the test ends. Remove this
+exception once this repository can reference the package; new tests then use
+`TestWorkspace`.
+
+The gate and packaging scripts write under the ignored `artifacts/` folder and
+reset their own subfolders there, so run one of them at a time per checkout.
+Put any other scratch output in the ignored `out/` folder or outside the
+repository.
