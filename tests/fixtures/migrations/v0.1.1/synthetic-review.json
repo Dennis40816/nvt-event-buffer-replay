@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "sourceSha256": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+  "sourceFileName": "synthetic-capture.txt",
+  "decodeConfiguration": {
+    "eventBufferVersion": "0x97",
+    "desay97Profile": "Benz Palm",
+    "sourceAdapterId": "canonical-i2c-txt",
+    "eventBufferBase": 630784,
+    "registerProfile": "51927",
+    "targetI2cAddress": 42
+  },
+  "markers": [
+    {
+      "id": "marker-range",
+      "label": "Synthetic alarm range",
+      "startLogicalIndex": 10,
+      "endLogicalIndex": 14,
+      "createdAt": "2026-08-14T10:20:30.123+08:00",
+      "note": "Check \u0022press\u0022\nThen release.",
+      "qaCaseIds": [
+        "QA-SYNTHETIC-007",
+        "QA-SYNTHETIC-008"
+      ],
+      "evidence": [
+        {
+          "id": "evidence-kernel",
+          "kind": "kernelLog",
+          "path": "kernel.log",
+          "sha256": "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad",
+          "label": "Synthetic kernel evidence"
+        },
+        {
+          "id": "evidence-firmware",
+          "kind": "firmwareLog",
+          "path": "firmware.log",
+          "sha256": null,
+          "label": null
+        }
+      ]
+    },
+    {
+      "id": "marker-point",
+      "label": "Synthetic release",
+      "startLogicalIndex": 18,
+      "endLogicalIndex": 18,
+      "createdAt": "2026-08-14T02:21:00+00:00",
+      "note": null,
+      "qaCaseIds": null,
+      "evidence": null
+    }
+  ],
+  "reviewStates": [
+    {
+      "groupId": "COMMON_ASIL",
+      "workflowState": "resolved",
+      "disposition": "expected"
+    },
+    {
+      "groupId": "QA_SYNTHETIC_FAIL",
+      "workflowState": "acknowledged",
+      "disposition": "falsePositive"
+    },
+    {
+      "groupId": "STATE_SYNTHETIC",
+      "workflowState": "open",
+      "disposition": "none"
+    }
+  ],
+  "visibilityPreferences": {
+    "pauseOnAlarm": false,
+    "pauseOnBreak": true,
+    "pauseOnAllBreak": false,
+    "compressIdle": true
+  },
+  "updatedAt": "2026-08-15T11:12:13.456+08:00"
+}
