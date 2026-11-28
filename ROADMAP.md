@@ -4,20 +4,21 @@ This is the only plan file of the repository. It has three lines of work. Every 
 
 ## Branches and versions
 
-Owner version rules (2026-10-07):
+Owner version rules (2026-10-07, development format 2026-10-18):
 
 - Only a version that goes to customers gets a formal tag and a GitHub Release. The number is chosen at release time. Customer-visible numbers are continuous, with no gaps.
 - A minor version needs a large set of features. A small set raises the patch number.
 - Internal development codes match the next customer version. No internal number is larger than the next customer version.
 - To release, cut a release branch with the same name from the trunk. It is frozen and takes fixes only. The trunk keeps taking features and Core adoption, in the order they finish.
 - A hotfix branches from the latest customer tag and merges back after the release.
-- An internal tag marks one handoff group, and only after the whole group is merged into the trunk. Format: `dev/<trunk>/g<number>-<name>`. It has no Release and does not go through the Launcher.
-- A customer who skips versions must still be able to update: the updater installs required intermediate versions first, settings and user data migrate directly from every customer version, and release notes list the accumulated changes.
+- `X.Y.Z` is the next release number. During development the .NET and NuGet version is `X.Y.Z-g.N`. The release pull request only removes the suffix. The next commit after a release starts the next version at `X.Y.Z-g.1`.
+- An internal tag marks one handoff group, and only after the whole group is merged into the trunk. Format: an annotated tag `vX.Y.Z-g.N` on that commit, with the group name in the tag message. It has no Release and does not go through the Launcher. The next commit moves to the next `N`. Existing tags in the older `dev/<trunk>/g<number>-<name>` format stay.
+- Every new version must install directly over every customer version, and settings and user data migrate from each of them. Migration tests must cover every customer version; the repository has none yet. A capability that needs an intermediate version ships one release earlier. Release notes list the accumulated changes.
 
 Current state:
 
 - Latest customer version: `v0.1.1`. The next customer version is `1.0.0`. The 0.x to 1.0.0 step is a normal major upgrade, not a skipped number.
-- Trunk: branch `1.0.x` (was `0.2.0`). `VERSION` stays `0.1.1` until the release-preparation commit sets `1.0.0`.
+- Trunk: branch `1.0.x` (was `0.2.0`). `VERSION` stays `0.1.1` until the release-preparation commit sets `1.0.0`. The development format `X.Y.Z-g.N` is not applied yet: `CONTRIBUTING.md` keeps the previous release number on a trunk, and `scripts/verify-release-identity.ps1`, which `verify.ps1` runs, accepts only `X.Y.Z`. Changing that is owner-gated work.
 - Hotfix line: branch `hotfix/<version>` from the latest customer tag, for example `hotfix/0.1.2` from `v0.1.1`. After the release, merge the hotfix branch back into the trunk.
 - Core integration work on the trunk must not block a hotfix.
 - Feature branches are named `feature/1.0.x/<topic>`. Branches merged before the rename keep their old names.
@@ -27,8 +28,8 @@ Handoff groups before `1.0.0`:
 | Group | Content | Status | Internal tag |
 | --- | --- | --- | --- |
 | g1 | Core module adoption: build-time download, CI download, AtomicOutput, CsvQuoting, SourceFileNavigation, Core 0.2.0 package ([#33](https://github.com/Dennis40816/nvt-event-buffer-replay/pull/33) to [#40](https://github.com/Dennis40816/nvt-event-buffer-replay/pull/40)) | Done | `dev/1.0.x/g1-core-modules` |
-| g2 | Hygiene and guards: ROADMAP, SuppressEvents, English handoff, README.zh-TW, ADR 0005, snapshot gaps, doc-sync (#41, #43 to #49) | In progress | `dev/1.0.x/g2-hygiene` |
-| g3 | Core look and Core 1.0.0: theme look ([#42](https://github.com/Dennis40816/nvt-event-buffer-replay/pull/42)), Core 1.0.0 upgrade, regenerated approved snapshots | Waiting for the NFC look pull request and the Core 1.0.0 release | `dev/1.0.x/g3-core-1.0-look` |
+| g2 | Hygiene and guards: ROADMAP, SuppressEvents, English handoff, README.zh-TW, ADR 0005, snapshot gaps, doc-sync (#41, #43 to #49) | Done | `dev/1.0.x/g2-hygiene` |
+| g3 | Core look and Core 1.0.0: theme look ([#94](https://github.com/Dennis40816/nvt-event-buffer-replay/pull/94), which supersedes #42), Core 1.0.0 upgrade, regenerated approved snapshots | Theme look done. Waiting for the Core 1.0.0 release | `v1.0.0-g.N` |
 
 `1.0.0` ships after g1 to g3. Product features (the FWU items, Inspector layout, density, view split, custom register profile import from ADR 0005) go to `1.1.0` and later. IDs such as FWU-01 are historical and do not mean a version.
 
@@ -100,7 +101,7 @@ Every item waits for owner evidence or a decision. The target is unscheduled; a 
 
 ## Line 3: Core integration
 
-NFU takes shared modules from the Core repository `Dennis40816/nvt_fw_core`. Owner target: Core 1.0.0 in all three tools by 2026-10-15. Packages are downloaded at build time (`core-packages.json`, `scripts/fetch_core_packages.py`). No package file is committed.
+NFU takes shared modules from the Core repository `Dennis40816/nvt_fw_core`. Owner target: Core 1.0.0 in all three tools by 2026-10-15. Owner decision, 2026-11-17: Core 1.0.0 waits for NFH and NFU only. NFC adopts Core later, so NFU does not wait for NFC. Packages are downloaded at build time (`core-packages.json`, `scripts/fetch_core_packages.py`). No package file is committed.
 
 | Item | Target | Status | Link |
 | --- | --- | --- | --- |
@@ -110,8 +111,8 @@ NFU takes shared modules from the Core repository `Dennis40816/nvt_fw_core`. Own
 | CsvQuoting from Core | 1.0.0 | Done | [#35](https://github.com/Dennis40816/nvt-event-buffer-replay/pull/35) |
 | SourceFileNavigation from Core | 1.0.0 | Done | [#36](https://github.com/Dennis40816/nvt-event-buffer-replay/pull/36) |
 | Core 0.2.0 package upgrade, zero difference (step one of the theme adoption) | 1.0.0 | Done | [#40](https://github.com/Dennis40816/nvt-event-buffer-replay/pull/40) |
-| Core 0.9.0 package upgrade, zero difference (build-time download, no source change) | 1.0.0 | In review | none yet |
-| Theme look, step two: shared palette, buttons and scrollbars from `Nvt.Core.Avalonia`, in one pull request with before and after images for dark and light. Order of the three tools: NFC, then NFU, then NFH | 1.0.0 | In progress. The pull request goes to the owner after the NFC one is in review | none yet |
+| Core 0.9.0 package upgrade, zero difference (build-time download, no source change) | 1.0.0 | Done | [#59](https://github.com/Dennis40816/nvt-event-buffer-replay/pull/59) |
+| Theme look, step two: shared palette, buttons and scrollbars from `Nvt.Core.Avalonia`, in one pull request with before and after images for dark and light | 1.0.0 | Done, on Core 0.9.3 | [#94](https://github.com/Dennis40816/nvt-event-buffer-replay/pull/94) |
 | `SuppressEvents()` helper that replaces the `configuring*` and `synchronizing*` guard flags in `MainWindow` | 1.0.0 | Done | [#43](https://github.com/Dennis40816/nvt-event-buffer-replay/pull/43) |
 | Core 1.0.0 adoption (version bump and verification) | 1.0.0 (owner target for Core 1.0.0 is 2026-10-15) | Waiting for the Core 1.0.0 release | none yet |
 | Move the `MainWindow` internal state into a ViewModel with bindings | after Core 1.0.0 | Planned | none yet |
