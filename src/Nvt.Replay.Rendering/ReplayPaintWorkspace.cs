@@ -329,7 +329,7 @@ public sealed class ReplayPaintWorkspace
             throw new ArgumentOutOfRangeException(nameof(settings), "Paint settings contain an unknown enum value.");
     }
 
-    private static IReadOnlyList<T> Snapshot<T>(IReadOnlyList<T> values) =>
+    private static System.Collections.ObjectModel.ReadOnlyCollection<T> Snapshot<T>(IReadOnlyList<T> values) =>
         Array.AsReadOnly(values.ToArray());
 
     private static bool DiagnosticsEqual(

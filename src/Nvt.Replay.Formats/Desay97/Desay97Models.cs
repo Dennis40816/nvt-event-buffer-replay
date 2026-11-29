@@ -1,5 +1,4 @@
 using Nvt.Replay.Core;
-using Nvt.Replay.Formats.Common;
 
 namespace Nvt.Replay.Formats.Desay97;
 

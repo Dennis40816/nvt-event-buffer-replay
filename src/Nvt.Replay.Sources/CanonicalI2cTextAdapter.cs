@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Runtime.CompilerServices;
-using System.Text;
 using System.Text.Json;
 using Nvt.Replay.Core;
 
@@ -134,7 +133,7 @@ public sealed class CanonicalI2cTextAdapter : ISourceAdapter
             : int.Parse(text, CultureInfo.InvariantCulture);
     }
 
-    private static IReadOnlyList<IReadOnlyList<byte>> ReadCommands(JsonElement root, JsonElement meta)
+    private static List<IReadOnlyList<byte>> ReadCommands(JsonElement root, JsonElement meta)
     {
         var result = new List<IReadOnlyList<byte>>();
         if (root.TryGetProperty("write_commands", out var commands) && commands.ValueKind == JsonValueKind.Array)
@@ -148,7 +147,7 @@ public sealed class CanonicalI2cTextAdapter : ISourceAdapter
         return result;
     }
 
-    private static IReadOnlyList<bool> ReadAcks(JsonElement root, JsonElement meta)
+    private static bool[] ReadAcks(JsonElement root, JsonElement meta)
     {
         var source = root.TryGetProperty("acks", out var direct) ? direct :
             meta.ValueKind == JsonValueKind.Object && meta.TryGetProperty("acks", out var nested) ? nested : default;

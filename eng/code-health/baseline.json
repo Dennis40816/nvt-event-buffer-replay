@@ -968,16 +968,6 @@
       "symbol": "WarningsNotAsErrors:CA1826"
     },
     {
-      "syntaxHash": "6cf7415cff666379af7c3f9b373d7a66f19f3066343592f3b55035b1434b5998",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Nvt.Replay.Avalonia.csproj",
-      "rule": "suppressions",
-      "count": 1,
-      "member": "MSBuild",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "WarningsNotAsErrors:CA1859"
-    },
-    {
       "syntaxHash": "bad626465c6a54682188a75adf07a18ca66f6624c5be8c66a41b3700de43aa1b",
       "owner": "NFU",
       "path": "src/Nvt.Replay.Avalonia/Nvt.Replay.Avalonia.csproj",
@@ -1006,16 +996,6 @@
       "member": "MSBuild",
       "project": "Nvt.Replay.Avalonia",
       "symbol": "WarningsNotAsErrors:CS1591"
-    },
-    {
-      "syntaxHash": "b803a8e0f6e8942d714e9ee7b9acef371e33479409a4667a8e6a252b738dbd54",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Nvt.Replay.Avalonia.csproj",
-      "rule": "suppressions",
-      "count": 1,
-      "member": "MSBuild",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "WarningsNotAsErrors:IDE0005"
     },
     {
       "syntaxHash": "7b2c6a327c124d64f9bf569ebb5631954907e9b7ce7032d90d9a0697f0836f3e",
@@ -1098,16 +1078,6 @@
       "symbol": "WarningsNotAsErrors:CA2016"
     },
     {
-      "syntaxHash": "b803a8e0f6e8942d714e9ee7b9acef371e33479409a4667a8e6a252b738dbd54",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Cli/Nvt.Replay.Cli.csproj",
-      "rule": "suppressions",
-      "count": 1,
-      "member": "MSBuild",
-      "project": "Nvt.Replay.Cli",
-      "symbol": "WarningsNotAsErrors:IDE0005"
-    },
-    {
       "syntaxHash": "c7c0ce178aea3d14f1838e12bab4b081985ba7bb3ad6443f4abd4c3c3fd0f1fa",
       "owner": "NFU",
       "path": "src/Nvt.Replay.Cli/Nvt.Replay.Cli.csproj",
@@ -1116,16 +1086,6 @@
       "member": "MSBuild",
       "project": "Nvt.Replay.Cli",
       "symbol": "WarningsNotAsErrors:IDE1006"
-    },
-    {
-      "syntaxHash": "b803a8e0f6e8942d714e9ee7b9acef371e33479409a4667a8e6a252b738dbd54",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Core/Nvt.Replay.Core.csproj",
-      "rule": "suppressions",
-      "count": 1,
-      "member": "MSBuild",
-      "project": "Nvt.Replay.Core",
-      "symbol": "WarningsNotAsErrors:IDE0005"
     },
     {
       "syntaxHash": "d3984e32ce38e261c8181101930cbfc64a363afab029a4ed0d40301f2781d1ae",
@@ -1146,26 +1106,6 @@
       "member": "MSBuild",
       "project": "Nvt.Replay.Formats",
       "symbol": "WarningsNotAsErrors:CA1822"
-    },
-    {
-      "syntaxHash": "6cf7415cff666379af7c3f9b373d7a66f19f3066343592f3b55035b1434b5998",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Formats/Nvt.Replay.Formats.csproj",
-      "rule": "suppressions",
-      "count": 1,
-      "member": "MSBuild",
-      "project": "Nvt.Replay.Formats",
-      "symbol": "WarningsNotAsErrors:CA1859"
-    },
-    {
-      "syntaxHash": "b803a8e0f6e8942d714e9ee7b9acef371e33479409a4667a8e6a252b738dbd54",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Formats/Nvt.Replay.Formats.csproj",
-      "rule": "suppressions",
-      "count": 1,
-      "member": "MSBuild",
-      "project": "Nvt.Replay.Formats",
-      "symbol": "WarningsNotAsErrors:IDE0005"
     },
     {
       "syntaxHash": "c7c0ce178aea3d14f1838e12bab4b081985ba7bb3ad6443f4abd4c3c3fd0f1fa",
@@ -1228,16 +1168,6 @@
       "symbol": "WarningsNotAsErrors:CA1822"
     },
     {
-      "syntaxHash": "6cf7415cff666379af7c3f9b373d7a66f19f3066343592f3b55035b1434b5998",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Rendering/Nvt.Replay.Rendering.csproj",
-      "rule": "suppressions",
-      "count": 1,
-      "member": "MSBuild",
-      "project": "Nvt.Replay.Rendering",
-      "symbol": "WarningsNotAsErrors:CA1859"
-    },
-    {
       "syntaxHash": "bad626465c6a54682188a75adf07a18ca66f6624c5be8c66a41b3700de43aa1b",
       "owner": "NFU",
       "path": "src/Nvt.Replay.Rendering/Nvt.Replay.Rendering.csproj",
@@ -1256,16 +1186,6 @@
       "member": "MSBuild",
       "project": "Nvt.Replay.Rendering",
       "symbol": "WarningsNotAsErrors:CA2208"
-    },
-    {
-      "syntaxHash": "b803a8e0f6e8942d714e9ee7b9acef371e33479409a4667a8e6a252b738dbd54",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Rendering/Nvt.Replay.Rendering.csproj",
-      "rule": "suppressions",
-      "count": 1,
-      "member": "MSBuild",
-      "project": "Nvt.Replay.Rendering",
-      "symbol": "WarningsNotAsErrors:IDE0005"
     },
     {
       "syntaxHash": "f8022fc97315a3d53af1ce15a7e1918ce29940c0963337a4fea4d45ad91d8343",
@@ -1336,16 +1256,6 @@
       "member": "MSBuild",
       "project": "Nvt.Replay.Sources",
       "symbol": "WarningsNotAsErrors:CA1861"
-    },
-    {
-      "syntaxHash": "b803a8e0f6e8942d714e9ee7b9acef371e33479409a4667a8e6a252b738dbd54",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Sources/Nvt.Replay.Sources.csproj",
-      "rule": "suppressions",
-      "count": 1,
-      "member": "MSBuild",
-      "project": "Nvt.Replay.Sources",
-      "symbol": "WarningsNotAsErrors:IDE0005"
     },
     {
       "syntaxHash": "c7c0ce178aea3d14f1838e12bab4b081985ba7bb3ad6443f4abd4c3c3fd0f1fa",
@@ -2988,16 +2898,6 @@
       "symbol": "CA1822"
     },
     {
-      "syntaxHash": "239ec4d646d1425fcc25cbec05d055e2bc5709c8d37837f6e112df06bacb48e7",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/AnalysisHeatmapSurface.cs",
-      "rule": "CA1822",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.AnalysisHeatmapSurface.DrawCountLabel(DrawingContext,int,Point,double)",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "CA1822"
-    },
-    {
       "syntaxHash": "5dc00a7788a313328c8443da9c3d32d0338703a78cb62573987ef013bd730e93",
       "owner": "NFU",
       "path": "src/Nvt.Replay.Avalonia/ViewModels/ReplayShellViewModel.cs",
@@ -3064,16 +2964,6 @@
       "rule": "CA1822",
       "count": 1,
       "member": "Nvt.Replay.Rendering.ReplayFrameRenderer.RasterCanvas.TextHeight(int)",
-      "project": "Nvt.Replay.Rendering",
-      "symbol": "CA1822"
-    },
-    {
-      "syntaxHash": "1cc612cce08cc5ca131f0c3c3f65c3813ca9bcc1318664b61d385d53dac9fb0f",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Rendering/ReplayFrameRenderer.cs",
-      "rule": "CA1822",
-      "count": 1,
-      "member": "Nvt.Replay.Rendering.ReplayFrameRenderer.RasterCanvas.TextWidth(string,int)",
       "project": "Nvt.Replay.Rendering",
       "symbol": "CA1822"
     },
@@ -3198,26 +3088,6 @@
       "symbol": "CA1859"
     },
     {
-      "syntaxHash": "09465b8ad5a8a8a64d3a8c7044c7e361234c713546c6113c3d7ec71abb347619",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Analysis/NvtRegisterActivityMonitor.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Analysis.NvtRegisterActivityMonitor.Meaning(string,IReadOnlyList<byte>)",
-      "project": "Nvt.Replay.Analysis",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "bd1af28f84c971cbab67e852fbdeb713f93650a24beb5c53a1ba0c14e00257af",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Analysis/NvtRegisterActivityMonitor.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Analysis.NvtRegisterActivityMonitor.Message(string,IReadOnlyList<byte>)",
-      "project": "Nvt.Replay.Analysis",
-      "symbol": "CA1859"
-    },
-    {
       "syntaxHash": "f488e8e8d46590ec4bcd3900d5f3aab90d8e31b9d5f6f8465f027e38f2b4b0e8",
       "owner": "NFU",
       "path": "src/Nvt.Replay.Analysis/RegisterAnnotationIndex.cs",
@@ -3234,16 +3104,6 @@
       "rule": "CA1859",
       "count": 1,
       "member": "Nvt.Replay.Analysis.RegisterAnnotationProjection.fields:ProjectedFieldKeys",
-      "project": "Nvt.Replay.Analysis",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "f88bff019fb7da829967ab39db57a9b9a58be609caa7ecec8ede0c06dc55fd23",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Analysis/ReviewSession.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Analysis.ReviewSession.BuildGroups(ReviewQueueFilter)",
       "project": "Nvt.Replay.Analysis",
       "symbol": "CA1859"
     },
@@ -3288,186 +3148,6 @@
       "symbol": "CA1859"
     },
     {
-      "syntaxHash": "cb029529ec904be2468dc0e58a6ece2a4cd71375aca079a1b4fde1c41dab5b2f",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/App.axaml.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.App.GetOption(IReadOnlyList<string>?,string)",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "11aed95f3f6729dfb07b0a2615ebeedde20db3fe4117a8fbdbac307ee56c5ac7",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayPaintSurface.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.ReplayPaintSurface.Brush(string)",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "96d39f88441bede17ba730d9b5f51ec2a67cc05d6f1ad00418e94155b63cbd37",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.ReviewInspector.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.MainWindow.BuildTransportRows(SourceRecord)",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "9e9a2dbd049283a38a8c0d2e984e1aa3ce7add51edd89aa3b29e1bd85e9da1d6",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/InspectorPresentation.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.ViewModels.InspectorPresentationBuilder.FormatProtocolRows(CommonEventBufferFrame)",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "eaca6ea3f9a88a8092a6a79ba8bc645a2803109a8761b5dbece35a6f60cabb2e",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/OutputReportInputs.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.ViewModels.OutputReportInputs.BuildLogicalIndex(IReadOnlyList<ITouchReplaySnapshot>)",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "bd0f56980c4cf55a8f5e3478b9e664fdda2005cc8568b3236ca5ae52a0c6b92a",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/ReviewInspectorWorkspace.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.ViewModels.ReviewInspectorWorkspace.BuildLogicalIndex()",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "643e7129f8a60e67bc66145102678978a4965e3d1c1c2fa1fd700f824838f890",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/ReviewInspectorWorkspace.cs",
-      "rule": "CA1859",
-      "count": 2,
-      "member": "Nvt.Replay.Avalonia.ViewModels.ReviewInspectorWorkspace.MarkerSequencesEqual(IReadOnlyList<ReplayMarker>,IReadOnlyList<ReplayMarker>)",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "7f8a2a505a820299879984b500b9f0583c0aa513a3e49905cbb1bc84fd069f35",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Formats/Common/CommonStreamMonitor.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Formats.Common.CommonStreamMonitor.AddCounterIncrease(ICollection<ReplayDiagnostic>,CommonEventBufferFrame,string,byte,byte)",
-      "project": "Nvt.Replay.Formats",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "a8e228c1defbfcacbe032816d911e7ce59be8e6aba9208bce10b832e7e0071db",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Rendering/ReplayRangeExporter.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Rendering.ReplayFramePlan.FindCumulativeEntry(IReadOnlyList<long>,long)",
-      "project": "Nvt.Replay.Rendering",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "a8e228c1defbfcacbe032816d911e7ce59be8e6aba9208bce10b832e7e0071db",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Rendering/ReplayRangeExporter.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Rendering.ReplayFramePlanSnapshot.FindCumulativeEntry(IReadOnlyList<long>,long)",
-      "project": "Nvt.Replay.Rendering",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "03e6a7c6172fabbd708afde72202795b5d1c5b39b274b620d2bf27b23ca9a362",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Rendering/ReplayFrameRenderer.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Rendering.ReplayFrameRenderer.AddCount(ICollection<string>,int,string)",
-      "project": "Nvt.Replay.Rendering",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "2b5b03e7f2cda024fd653b10265af2ba4cbf3e7e29b5f239c70c17caf252640d",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Rendering/ReplayFrameRenderer.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Rendering.ReplayFrameRenderer.ContactSummary(IReadOnlyCollection<ReplayContact>)",
-      "project": "Nvt.Replay.Rendering",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "0635beb5c8d8f3a06a094606ea6ca0cab77ed9b67d13bc11cf85734302df706a",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Rendering/ReplayFrameRenderer.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Rendering.ReplayFrameRenderer.DrawContactLabels(RasterCanvas,PixelRect,PixelRect,ReplayScene,IReadOnlyList<ReplayContact>,ReplayVisualPalette,double)",
-      "project": "Nvt.Replay.Rendering",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "57b5c29048f7518401a3d1164045cdad28270f0dd6a132f188e667c3844daec4",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Rendering/ReplayPaintWorkspace.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Rendering.ReplayPaintWorkspace.Snapshot`1(IReadOnlyList<T>)",
-      "project": "Nvt.Replay.Rendering",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "7bad61aff834442c687f98d76887f1d5d896e7bf58159e5a6b7b3cbd020a2948",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Rendering/ReplayScene.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Rendering.ReplayTrailHistory.AddTrail(ICollection<ReplayContactTrail>,Gesture,int,int,ReplayTrailMode,int)",
-      "project": "Nvt.Replay.Rendering",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "24d94e764f73452eedd509e6758fb2b5fcc590591d61faa8578976aaca2061c7",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Sources/CanonicalI2cTextAdapter.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Sources.CanonicalI2cTextAdapter.ReadAcks(JsonElement,JsonElement)",
-      "project": "Nvt.Replay.Sources",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "eec4b751dbb4219645a638ae19d210f08b69e107292f338ad1ac7449e55dc45a",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Sources/CanonicalI2cTextAdapter.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Sources.CanonicalI2cTextAdapter.ReadCommands(JsonElement,JsonElement)",
-      "project": "Nvt.Replay.Sources",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "897a0d89e9f1257dad3820b5f8903982fbf3a037a6f108f3dadfccb32d2780c3",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Sources/ExcelDecodedI2cAdapter.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Sources.ExcelDecodedI2cAdapter.ReadSharedStrings(ZipArchive)",
-      "project": "Nvt.Replay.Sources",
-      "symbol": "CA1859"
-    },
-    {
       "syntaxHash": "0eb1ade359776a25c168bb356e1432d825a3c4b8b799b0b719952ca1cfd1a713",
       "owner": "NFU",
       "path": "src/Nvt.Replay.Sources/NvtFwCommandParser.cs",
@@ -3484,16 +3164,6 @@
       "rule": "CA1859",
       "count": 1,
       "member": "Nvt.Replay.Sources.NvtRegisterCatalog.fields:CommonRegisters",
-      "project": "Nvt.Replay.Sources",
-      "symbol": "CA1859"
-    },
-    {
-      "syntaxHash": "5ae3d7f7028b0f35652b8133f6edcd534df1b71aa648b71da15fd917f175d19d",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Sources/NvtRegisterProfileInference.cs",
-      "rule": "CA1859",
-      "count": 2,
-      "member": "Nvt.Replay.Sources.NvtRegisterProfileInference.TryAddAbsoluteNdsEvidence(SourceRecord,ICollection<NvtRegisterProfileEvidence>,ICollection<HashSet<NvtRegisterProfile>>)",
       "project": "Nvt.Replay.Sources",
       "symbol": "CA1859"
     },
@@ -4236,206 +3906,6 @@
       "member": "Nvt.Replay.Tests.ReplayPaintWorkspaceTests.Hundred_thousand_contact_legend_updates_use_the_compact_summary_without_reenumerating_contacts()",
       "project": "Nvt.Replay.Tests",
       "symbol": "WHITESPACE"
-    },
-    {
-      "syntaxHash": "3d7f5455e352628f84383c486bfcc1c8f4f6e1b2bf0d8eb274dded1c99b55ebf",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/CaptureState.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "4af6063d25fae4a8e07ed9926006154e4bbf6fe292c2ad03ffb5d76af87cddc0",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayVideoPreviewSurface.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "4b3f8c2198fcccaae3e45c99c53fc3a984372b710b38222731b099aad73c292d",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.Sidecar.cs",
-      "rule": "IDE0005",
-      "count": 5,
-      "member": "<global>",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "613d40b27e6de266d95ea6d9c602b39f2561bf276ac39af450db3862d1fc0d5b",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.Settings.cs",
-      "rule": "IDE0005",
-      "count": 4,
-      "member": "<global>",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "61d02d0056b89990edd0b1f8abdf722ccf7a5863d06dbaf57521d602813b3560",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.axaml.cs",
-      "rule": "IDE0005",
-      "count": 3,
-      "member": "<global>",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "629e225cf97290adc6294b8d71fadce500188b1a78ccb28fd3fe87536efc473e",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Program.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "724884c4a2692a7f6b7ab1bbe1f7ce3d27d2510d3de40d6c520396e834cd536b",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/DecodedCaptureProjection.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "ee8b3bb247f5a9f5e5aee9047dacae6046e190aa0711af0662eb56e2fa243ff4",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Cli/Program.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Cli",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "a7152d92c9084fbff74f3d1f3e08a71008553746a1dd9279ee9bd2b72a85cd4b",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Core/FileHasher.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Core",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "37ee9b564f7fdbab99c2f9325f1702ada2fecbfc6636fd71f789d04e0f646857",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Formats/Desay97/Desay97Decoder.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Formats",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "e83073ca0d90e8dcfb8e365344723694910927b733fd8bd9a9ea70d6b9ea38de",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Formats/Desay97/Desay97Models.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Formats",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "66226900b22e6b88507b5c39ccaa4a8de743b2f0f2f92888fde895b616a4c51e",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Rendering/ReplayOutputPlanService.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Rendering",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "71dae0412b37111d47bef89e9093d1eb07f478fa1a8dcf63469a2559b77112aa",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Rendering/HeatmapPngWriter.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Rendering",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "88fae83a47400566eb3d2f07db23e06bb4a6176fb8721b0349132a954813d30c",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Rendering/ReplayOutputWorkspace.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Rendering",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "cd5a763e507ce943978521b7f82b5227598f2a0dc8b96712cf8d189f3cf14de5",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Rendering/FfmpegRuntime.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Rendering",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "485e7d13be729d1e601215b155e0a673d2685ef104277caf597edeb46084a8fb",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Sources/CanonicalI2cTextAdapter.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Sources",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "62e16629e49fee8a299824de68918df5585dd6bea12610dc930467a034f6635f",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Sources/KingstVisDecodedI2cAdapter.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Sources",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "9c86f9a75b9a81ca66ce15ba2a2594d5be237492c91885a485ab8caef540d223",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Sources/AcuteDecodedI2cAdapter.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Sources",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "a3dc0c0d5960059332a1dba7536cd6b76948f52e80a68056718860646c08b5be",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Sources/SaleaeDecodedI2cAdapter.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Sources",
-      "symbol": "IDE0005"
-    },
-    {
-      "syntaxHash": "e1a5f7339a406a11d698cd3599097393218395e5e44ce0c8db78a4d985239114",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Sources/DslDecodedI2cAdapter.cs",
-      "rule": "IDE0005",
-      "count": 1,
-      "member": "<global>",
-      "project": "Nvt.Replay.Sources",
-      "symbol": "IDE0005"
     },
     {
       "syntaxHash": "e01f25807ff7bd1fbaaf5c94ef772c7e282ad36b3584397c69525a8dc924cd21",

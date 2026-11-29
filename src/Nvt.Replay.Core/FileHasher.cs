@@ -1,4 +1,3 @@
-using System.Security.Cryptography;
 using Nvt.Core.Files;
 
 namespace Nvt.Replay.Core;

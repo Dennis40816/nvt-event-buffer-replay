@@ -184,8 +184,8 @@ public static class NvtRegisterProfileInference
 
     private static bool TryAddAbsoluteNdsEvidence(
         SourceRecord record,
-        ICollection<NvtRegisterProfileEvidence> evidence,
-        ICollection<HashSet<NvtRegisterProfile>> candidateSets)
+        List<NvtRegisterProfileEvidence> evidence,
+        List<HashSet<NvtRegisterProfile>> candidateSets)
     {
         if (record.Address is not { } address || !IsAbsoluteNdsRegister(record)) return false;
         var candidates = NvtRegisterCatalog.Profiles

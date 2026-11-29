@@ -96,7 +96,7 @@ public sealed class CommonStreamMonitor
         finger.Reserved.All(value => value == 0xFF);
 
     private static void AddCounterIncrease(
-        ICollection<ReplayDiagnostic> diagnostics,
+        List<ReplayDiagnostic> diagnostics,
         CommonEventBufferFrame frame,
         string name,
         byte previous,
