@@ -18,7 +18,7 @@ internal static class ReplayCli
     private const int InputError = 3;
     private const int DecodeError = 4;
 
-    private static readonly JsonSerializerOptions JsonOptions = new()
+    private static readonly JsonSerializerOptions _jsonOptions = new()
     {
         WriteIndented = true,
         Converters = { new JsonStringEnumConverter() },
@@ -100,7 +100,7 @@ internal static class ReplayCli
         }
         var adapterId = TryReadOption(operands, "--source-adapter", out var sourceText) ? sourceText : null;
         var report = await PerformanceBenchmark.RunCommonAsync(operands[0], version, adapterId, seekSamples, renderFrames);
-        if (json) await output.WriteLineAsync(JsonSerializer.Serialize(report, JsonOptions));
+        if (json) await output.WriteLineAsync(JsonSerializer.Serialize(report, _jsonOptions));
         else
         {
             await output.WriteLineAsync($"Input    {report.SourceBytes:N0} bytes · {report.PhysicalRecords:N0} physical records · max offset {report.MaximumByteOffset:N0}");
@@ -244,7 +244,7 @@ internal static class ReplayCli
             index => ReplaySceneFactory.Create(replay.Seek(index), replay.Count, extent, diagnostics, markers),
             options);
         if (json)
-            await output.WriteLineAsync(JsonSerializer.Serialize(result, JsonOptions));
+            await output.WriteLineAsync(JsonSerializer.Serialize(result, _jsonOptions));
         else
         {
             await output.WriteLineAsync($"Export   {result.Kind} · {result.OutputPath}");
@@ -353,7 +353,7 @@ internal static class ReplayCli
                 HotspotSamples = report.Hotspot.SampleCount,
                 report.Asil,
                 Files = result,
-            }, JsonOptions));
+            }, _jsonOptions));
         }
         else
         {
@@ -434,7 +434,7 @@ internal static class ReplayCli
             await output.WriteLineAsync(JsonSerializer.Serialize(
                 decodedFormat.InspectionReport,
                 decodedFormat.InspectionReport.GetType(),
-                JsonOptions));
+                _jsonOptions));
         }
         else
         {
@@ -587,7 +587,7 @@ internal static class ReplayCli
                 capture.SourceSha256,
                 RegisterProfile = registerProfile,
                 Result = result,
-            }, JsonOptions));
+            }, _jsonOptions));
         }
         else
         {
@@ -621,7 +621,7 @@ internal static class ReplayCli
     {
         if (json)
         {
-            await output.WriteLineAsync(JsonSerializer.Serialize(value, JsonOptions));
+            await output.WriteLineAsync(JsonSerializer.Serialize(value, _jsonOptions));
             return;
         }
 
@@ -637,12 +637,12 @@ internal static class ReplayCli
             case IEnumerable<object> items:
                 foreach (var item in items)
                 {
-                    await output.WriteLineAsync(JsonSerializer.Serialize(item, JsonOptions));
+                    await output.WriteLineAsync(JsonSerializer.Serialize(item, _jsonOptions));
                 }
 
                 break;
             default:
-                await output.WriteLineAsync(JsonSerializer.Serialize(value, JsonOptions));
+                await output.WriteLineAsync(JsonSerializer.Serialize(value, _jsonOptions));
                 break;
         }
     }

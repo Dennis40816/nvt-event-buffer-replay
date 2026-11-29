@@ -10,7 +10,7 @@ namespace Nvt.Replay.Sources;
 /// <summary>Reads decoded I2C transactions from supported Excel workbooks.</summary>
 public sealed class ExcelDecodedI2cAdapter : ISourceAdapter
 {
-    private static readonly string[] Header = ["Transaction", "Start_Time_s", "Type", "Byte_Count", "Bytes_Hex"];
+    private static readonly string[] _header = ["Transaction", "Start_Time_s", "Type", "Byte_Count", "Bytes_Hex"];
     /// <inheritdoc />
     public string Id => "excel-decoded-i2c";
     /// <inheritdoc />
@@ -62,7 +62,7 @@ public sealed class ExcelDecodedI2cAdapter : ISourceAdapter
             SourceRecord? record;
             try
             {
-                if (row.Length < Header.Length) throw new FormatException($"expected {Header.Length} columns, got {row.Length}");
+                if (row.Length < _header.Length) throw new FormatException($"expected {_header.Length} columns, got {row.Length}");
                 var transaction = long.Parse(row[0], CultureInfo.InvariantCulture);
                 if (string.IsNullOrWhiteSpace(row[1])) throw new FormatException("timestamp is missing");
                 var seconds = double.Parse(row[1], NumberStyles.Float, CultureInfo.InvariantCulture);
@@ -104,7 +104,7 @@ public sealed class ExcelDecodedI2cAdapter : ISourceAdapter
                     null,
                     data.Length,
                     data,
-                    string.Join(" | ", row.Take(Header.Length)),
+                    string.Join(" | ", row.Take(_header.Length)),
                     new SourceLocation(0, rowNumber),
                     new I2cTransport(slave, [], [], null),
                     fields);
@@ -124,7 +124,7 @@ public sealed class ExcelDecodedI2cAdapter : ISourceAdapter
         {
             using var stream = entry.Open();
             var header = ReadRows(stream, sharedStrings).FirstOrDefault();
-            if (header is not null && header.Take(Header.Length).SequenceEqual(Header, StringComparer.Ordinal))
+            if (header is not null && header.Take(_header.Length).SequenceEqual(_header, StringComparer.Ordinal))
                 return entry.FullName;
         }
         return null;
@@ -178,7 +178,7 @@ public sealed class ExcelDecodedI2cAdapter : ISourceAdapter
 
     private static string[] DecodeRow(XElement row, IReadOnlyList<string> sharedStrings)
     {
-        var values = new string[Header.Length];
+        var values = new string[_header.Length];
         foreach (var cell in row.Elements().Where(element => element.Name.LocalName == "c"))
         {
             var reference = cell.Attribute("r")?.Value ?? string.Empty;

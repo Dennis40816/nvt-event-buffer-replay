@@ -3,16 +3,16 @@ namespace Nvt.Replay.Analysis;
 /// <summary>Stores replay snapshots for access by logical index.</summary>
 public sealed class ReplayFrameCache
 {
-    private readonly ITouchReplaySnapshot[] snapshots;
+    private readonly ITouchReplaySnapshot[] _snapshots;
 
-    private ReplayFrameCache(ITouchReplaySnapshot[] snapshots) => this.snapshots = snapshots;
+    private ReplayFrameCache(ITouchReplaySnapshot[] snapshots) => this._snapshots = snapshots;
 
     /// <summary>Gets the number of cached replay snapshots.</summary>
-    public int Count => snapshots.Length;
+    public int Count => _snapshots.Length;
     /// <summary>Gets the cached replay snapshots as a read-only list.</summary>
-    public IReadOnlyList<ITouchReplaySnapshot> Snapshots => snapshots;
+    public IReadOnlyList<ITouchReplaySnapshot> Snapshots => _snapshots;
     /// <summary>Gets the cached replay snapshot at the specified logical index.</summary>
-    public ITouchReplaySnapshot this[int logicalIndex] => snapshots[logicalIndex];
+    public ITouchReplaySnapshot this[int logicalIndex] => _snapshots[logicalIndex];
 
     /// <summary>Caches all snapshots enumerated from the replay session using the supplied cancellation token.</summary>
     public static ReplayFrameCache Create(

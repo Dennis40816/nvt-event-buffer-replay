@@ -6,7 +6,7 @@ namespace Nvt.Replay.Analysis;
 /// <summary>Reports sample diagnostics for reads of the firmware state, frame counter and version registers.</summary>
 public sealed class NvtRegisterActivityMonitor
 {
-    private readonly Dictionary<string, byte[]> previousByRegister = [];
+    private readonly Dictionary<string, byte[]> _previousByRegister = [];
 
     /// <summary>Returns a diagnostic for each read of those registers and remembers the last raw value per profile and address.</summary>
     public IReadOnlyList<ReplayDiagnostic> Observe(IEnumerable<SourceRecord> records)
@@ -44,8 +44,8 @@ public sealed class NvtRegisterActivityMonitor
         var raw = record.Data.ToArray();
         if (raw.Length == 0) return null;
         var key = $"{annotation.ProfileIdentity.ContentHash}:{address:X}";
-        var changed = !previousByRegister.TryGetValue(key, out var previous) || !raw.SequenceEqual(previous);
-        previousByRegister[key] = raw;
+        var changed = !_previousByRegister.TryGetValue(key, out var previous) || !raw.SequenceEqual(previous);
+        _previousByRegister[key] = raw;
         return new ReplayDiagnostic(
             DiagnosticSeverity.Info,
             Code(name),

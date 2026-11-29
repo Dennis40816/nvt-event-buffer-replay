@@ -79,7 +79,7 @@ public static class NvtRegisterCatalog
 {
     private const uint EventBufferLength = 128;
     private const uint HistoryLength = 128;
-    private static readonly IReadOnlyDictionary<uint, CommonRegisterDefinition> CommonRegisters =
+    private static readonly Dictionary<uint, CommonRegisterDefinition> _commonRegisters =
         new Dictionary<uint, CommonRegisterDefinition>
         {
             // These addresses retain the same macro name and value across the reviewed IC generations.
@@ -91,7 +91,7 @@ public static class NvtRegisterCatalog
             [0xFF805] = new("DP Error State", "Diagnostics"),
             [0xFF926] = new("TP Ready Control", "Control"),
         };
-    private static readonly string[] SemanticFieldKeys =
+    private static readonly string[] _semanticFieldKeys =
     [
         "register_profile",
         "register_profile_resolution",
@@ -138,7 +138,7 @@ public static class NvtRegisterCatalog
 
         var fields = new Dictionary<string, string>(record.SourceFields ?? new Dictionary<string, string>(), StringComparer.Ordinal);
         var hadCatalogAnnotation = fields.ContainsKey("register_profile_resolution");
-        foreach (var key in SemanticFieldKeys) fields.Remove(key);
+        foreach (var key in _semanticFieldKeys) fields.Remove(key);
         if (hadCatalogAnnotation && !fields.ContainsKey("register_page_known"))
             fields.Remove("register_name");
 
@@ -339,7 +339,7 @@ public static class NvtRegisterCatalog
                 $"Chip ID +0x{offset:X2} · {raw}");
         }
 
-        if (CommonRegisters.TryGetValue(address, out var definition))
+        if (_commonRegisters.TryGetValue(address, out var definition))
         {
             return new NvtRegisterDescription(
                 "Common", "common", definition.Region, definition.Name, address, address, 0, raw, "raw_only",

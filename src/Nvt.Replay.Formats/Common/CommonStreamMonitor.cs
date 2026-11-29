@@ -6,8 +6,8 @@ namespace Nvt.Replay.Formats.Common;
 /// <summary>Tracks ASIL alarm state and bus counters across Common event-buffer frames and checks touch consistency.</summary>
 public sealed class CommonStreamMonitor
 {
-    private (bool TpAsilError, byte AsilRaw)? previousAsil;
-    private (byte NoResponse, byte Busy)? previousBus;
+    private (bool TpAsilError, byte AsilRaw)? _previousAsil;
+    private (byte NoResponse, byte Busy)? _previousBus;
 
     /// <summary>Returns diagnostics for ASIL alarms and clears, touch inconsistencies, and bus counter increases.</summary>
     public IReadOnlyList<ReplayDiagnostic> Observe(CommonEventBufferFrame frame)
@@ -16,9 +16,9 @@ public sealed class CommonStreamMonitor
         var diagnostics = new List<ReplayDiagnostic>();
         var currentAsil = (frame.TpAsilError, frame.Asil.Raw);
         var hasAlarm = frame.TpAsilError || frame.Asil.Alarm;
-        var previousHadAlarm = previousAsil is { } old && (old.TpAsilError || (old.AsilRaw & 0x1F) != 0);
+        var previousHadAlarm = _previousAsil is { } old && (old.TpAsilError || (old.AsilRaw & 0x1F) != 0);
 
-        if (hasAlarm && previousAsil != currentAsil)
+        if (hasAlarm && _previousAsil != currentAsil)
         {
             diagnostics.Add(CommonEventBufferDecoder.Diagnostic(
                 frame.Source,
@@ -43,7 +43,7 @@ public sealed class CommonStreamMonitor
                 "Common event-buffer ASIL fields returned to zero."));
         }
 
-        previousAsil = currentAsil;
+        _previousAsil = currentAsil;
 
         var hasReportedBreak = frame.Fingers.Any(finger =>
             finger.Status == TouchStatus.Break && !IsAllFfSlot(finger));
@@ -77,13 +77,13 @@ public sealed class CommonStreamMonitor
         if (frame.BusStatus is { } bus)
         {
             var currentBus = (bus.NoResponseCounter, bus.BusyCounter);
-            if (previousBus is { } oldBus)
+            if (_previousBus is { } oldBus)
             {
                 AddCounterIncrease(diagnostics, frame, "no_response", oldBus.NoResponse, currentBus.NoResponseCounter);
                 AddCounterIncrease(diagnostics, frame, "busy", oldBus.Busy, currentBus.BusyCounter);
             }
 
-            previousBus = currentBus;
+            _previousBus = currentBus;
         }
 
         return diagnostics;

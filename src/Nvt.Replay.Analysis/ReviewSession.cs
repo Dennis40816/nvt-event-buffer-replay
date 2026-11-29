@@ -143,13 +143,13 @@ public sealed record ReviewStateSnapshot(
 /// <summary>Groups captured diagnostics for human review and identifies logical replay indices that should pause.</summary>
 public sealed class ReviewSession
 {
-    private readonly IReadOnlyList<ReplayDiagnostic> diagnostics;
-    private readonly IReadOnlyList<ReviewOccurrence> occurrences;
-    private readonly int[] alarmPauseIndices;
-    private readonly int[] qaFailPauseIndices;
-    private readonly IReadOnlyDictionary<string, ReplayDiagnostic[]> alertsBySourceId;
-    private readonly IReadOnlyDictionary<int, ReplayDiagnostic[]> alertsByLineNumber;
-    private readonly Dictionary<string, HumanReviewState> humanState = new(StringComparer.Ordinal);
+    private readonly IReadOnlyList<ReplayDiagnostic> _diagnostics;
+    private readonly IReadOnlyList<ReviewOccurrence> _occurrences;
+    private readonly int[] _alarmPauseIndices;
+    private readonly int[] _qaFailPauseIndices;
+    private readonly Dictionary<string, ReplayDiagnostic[]> _alertsBySourceId;
+    private readonly Dictionary<int, ReplayDiagnostic[]> _alertsByLineNumber;
+    private readonly Dictionary<string, HumanReviewState> _humanState = new(StringComparer.Ordinal);
 
     /// <summary>Creates a review session from diagnostics, optional source-to-logical indices, and pause options.</summary>
     public ReviewSession(
@@ -157,10 +157,10 @@ public sealed class ReviewSession
         IReadOnlyDictionary<string, int>? logicalIndexBySourceId = null,
         ReviewSessionOptions? options = null)
     {
-        this.diagnostics = diagnostics ?? throw new ArgumentNullException(nameof(diagnostics));
+        this._diagnostics = diagnostics ?? throw new ArgumentNullException(nameof(diagnostics));
         var sourceIndices = logicalIndexBySourceId ?? new Dictionary<string, int>();
         Options = options ?? ReviewSessionOptions.Default;
-        occurrences = diagnostics.Select((diagnostic, index) =>
+        _occurrences = diagnostics.Select((diagnostic, index) =>
             new ReviewOccurrence(
                 $"{diagnostic.Code}@{diagnostic.SourceRecordId}#{index}",
                 diagnostic,
@@ -170,14 +170,14 @@ public sealed class ReviewSession
                     ? logicalIndex
                     : null))
             .ToArray();
-        alarmPauseIndices = PauseIndices(item => item.Diagnostic.Severity == DiagnosticSeverity.Alarm);
-        qaFailPauseIndices = PauseIndices(item => item.Category == ReviewEventCategory.QaResult && IsQaFail(item.Diagnostic));
-        HasNavigableFindings = occurrences.Any(item => item.LogicalIndex is not null);
+        _alarmPauseIndices = PauseIndices(item => item.Diagnostic.Severity == DiagnosticSeverity.Alarm);
+        _qaFailPauseIndices = PauseIndices(item => item.Category == ReviewEventCategory.QaResult && IsQaFail(item.Diagnostic));
+        HasNavigableFindings = _occurrences.Any(item => item.LogicalIndex is not null);
         var alerts = diagnostics.Where(item => item.Severity >= DiagnosticSeverity.Warning).ToArray();
-        alertsBySourceId = alerts
+        _alertsBySourceId = alerts
             .GroupBy(item => item.SourceRecordId, StringComparer.Ordinal)
             .ToDictionary(group => group.Key, group => group.ToArray(), StringComparer.Ordinal);
-        alertsByLineNumber = alerts
+        _alertsByLineNumber = alerts
             .GroupBy(item => item.Location.LineNumber)
             .ToDictionary(group => group.Key, group => group.ToArray());
     }
@@ -186,7 +186,7 @@ public sealed class ReviewSession
     public ReviewSessionOptions Options { get; set; }
 
     /// <summary>Gets the diagnostics supplied to this review session.</summary>
-    public IReadOnlyList<ReplayDiagnostic> Diagnostics => diagnostics;
+    public IReadOnlyList<ReplayDiagnostic> Diagnostics => _diagnostics;
 
     /// <summary>Indicates whether any diagnostic occurrence has a mapped logical replay index.</summary>
     public bool HasNavigableFindings { get; }
@@ -195,10 +195,10 @@ public sealed class ReviewSession
     public IReadOnlyList<ReplayDiagnostic> FrameAlerts(string sourceRecordId, int lineNumber, int maximum = 2)
     {
         if (maximum <= 0) return [];
-        var bySource = alertsBySourceId.TryGetValue(sourceRecordId, out var sourceAlerts)
+        var bySource = _alertsBySourceId.TryGetValue(sourceRecordId, out var sourceAlerts)
             ? sourceAlerts
             : Array.Empty<ReplayDiagnostic>();
-        var byLine = alertsByLineNumber.TryGetValue(lineNumber, out var lineAlerts)
+        var byLine = _alertsByLineNumber.TryGetValue(lineNumber, out var lineAlerts)
             ? lineAlerts
             : Array.Empty<ReplayDiagnostic>();
         return bySource
@@ -215,7 +215,7 @@ public sealed class ReviewSession
     public IReadOnlyList<ReviewEventGroup> Filter(ReviewQueueFilter filter) => BuildGroups(filter);
 
     /// <summary>Exports recorded human review states ordered by group identifier.</summary>
-    public IReadOnlyList<ReviewStateSnapshot> ExportState() => humanState
+    public IReadOnlyList<ReviewStateSnapshot> ExportState() => _humanState
         .OrderBy(item => item.Key, StringComparer.Ordinal)
         .Select(item => new ReviewStateSnapshot(item.Key, item.Value.WorkflowState, item.Value.Disposition))
         .ToArray();
@@ -233,21 +233,21 @@ public sealed class ReviewSession
                 unresolved.Add(snapshot.GroupId);
                 continue;
             }
-            humanState[snapshot.GroupId] = new HumanReviewState(snapshot.WorkflowState, snapshot.Disposition);
+            _humanState[snapshot.GroupId] = new HumanReviewState(snapshot.WorkflowState, snapshot.Disposition);
         }
         return unresolved;
     }
 
     /// <summary>Indicates whether enabled alarm or QA failure pause rules match the logical replay index.</summary>
     public bool ShouldPauseAt(int logicalIndex) =>
-        Options.PauseOnAlarm && Array.BinarySearch(alarmPauseIndices, logicalIndex) >= 0 ||
-        Options.PauseOnQaFail && Array.BinarySearch(qaFailPauseIndices, logicalIndex) >= 0;
+        Options.PauseOnAlarm && Array.BinarySearch(_alarmPauseIndices, logicalIndex) >= 0 ||
+        Options.PauseOnQaFail && Array.BinarySearch(_qaFailPauseIndices, logicalIndex) >= 0;
 
     /// <summary>Returns the earliest enabled pause index after the start and through the end, or null when none exists.</summary>
     public int? FirstPauseIndex(int exclusiveStart, int inclusiveEnd)
     {
-        var alarm = Options.PauseOnAlarm ? FirstIndexInRange(alarmPauseIndices, exclusiveStart, inclusiveEnd) : null;
-        var qaFail = Options.PauseOnQaFail ? FirstIndexInRange(qaFailPauseIndices, exclusiveStart, inclusiveEnd) : null;
+        var alarm = Options.PauseOnAlarm ? FirstIndexInRange(_alarmPauseIndices, exclusiveStart, inclusiveEnd) : null;
+        var qaFail = Options.PauseOnQaFail ? FirstIndexInRange(_qaFailPauseIndices, exclusiveStart, inclusiveEnd) : null;
         return alarm is null ? qaFail : qaFail is null ? alarm : Math.Min(alarm.Value, qaFail.Value);
     }
 
@@ -255,7 +255,7 @@ public sealed class ReviewSession
     public ReviewEventGroup Acknowledge(string groupId)
     {
         var state = GetState(groupId);
-        humanState[groupId] = state with { WorkflowState = ReviewWorkflowState.Acknowledged };
+        _humanState[groupId] = state with { WorkflowState = ReviewWorkflowState.Acknowledged };
         return Find(groupId);
     }
 
@@ -263,7 +263,7 @@ public sealed class ReviewSession
     public ReviewEventGroup SetDisposition(string groupId, ReviewDisposition disposition)
     {
         var state = GetState(groupId);
-        humanState[groupId] = state with { Disposition = disposition };
+        _humanState[groupId] = state with { Disposition = disposition };
         return Find(groupId);
     }
 
@@ -275,7 +275,7 @@ public sealed class ReviewSession
             throw new InvalidOperationException("A review event must be acknowledged before it can be resolved.");
         if (group.AsilLifecycle is not null && group.CurrentCapturedAlarmState != CapturedAlarmState.Cleared)
             throw new InvalidOperationException("An ASIL alarm cannot be resolved while the captured state remains asserted.");
-        humanState[groupId] = GetState(groupId) with { WorkflowState = ReviewWorkflowState.Resolved };
+        _humanState[groupId] = GetState(groupId) with { WorkflowState = ReviewWorkflowState.Resolved };
         return Find(groupId);
     }
 
@@ -296,9 +296,9 @@ public sealed class ReviewSession
             .ToArray();
     }
 
-    private IReadOnlyList<ReviewOccurrence> BuildOccurrences() => occurrences;
+    private IReadOnlyList<ReviewOccurrence> BuildOccurrences() => _occurrences;
 
-    private int[] PauseIndices(Func<ReviewOccurrence, bool> predicate) => occurrences
+    private int[] PauseIndices(Func<ReviewOccurrence, bool> predicate) => _occurrences
         .Where(predicate)
         .Select(item => item.LogicalIndex)
         .Where(item => item is not null)
@@ -345,7 +345,7 @@ public sealed class ReviewSession
     }
 
     private HumanReviewState GetState(string groupId) =>
-        humanState.GetValueOrDefault(groupId, HumanReviewState.Default);
+        _humanState.GetValueOrDefault(groupId, HumanReviewState.Default);
 
     private static string CorrelationKey(ReplayDiagnostic diagnostic)
     {

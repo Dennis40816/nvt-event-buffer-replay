@@ -7,8 +7,8 @@ namespace Nvt.Replay.Sources;
 /// <summary>Reads decoded I2C transactions from KingstVIS transaction-row and legacy byte-row CSV files.</summary>
 public sealed class KingstVisDecodedI2cAdapter : ISourceAdapter
 {
-    private static readonly string[] TransactionHeader = ["Time[s]", "Packet ID", "Address", "Read/Write", "Data"];
-    private static readonly string[] LegacyByteHeader = ["Time [s]", "Packet ID", "Address", "Data", "Read/Write", "ACK"];
+    private static readonly string[] _transactionHeader = ["Time[s]", "Packet ID", "Address", "Read/Write", "Data"];
+    private static readonly string[] _legacyByteHeader = ["Time [s]", "Packet ID", "Address", "Data", "Read/Write", "ACK"];
 
     /// <inheritdoc />
     public string Id => "kingstvis-decoded-i2c";
@@ -136,7 +136,7 @@ public sealed class KingstVisDecodedI2cAdapter : ISourceAdapter
         try
         {
             var fields = DelimitedText.ParseCsvLine(line);
-            if (fields.Length != TransactionHeader.Length) throw new FormatException($"expected {TransactionHeader.Length} columns, got {fields.Length}");
+            if (fields.Length != _transactionHeader.Length) throw new FormatException($"expected {_transactionHeader.Length} columns, got {fields.Length}");
             var seconds = double.Parse(fields[0], NumberStyles.Float, CultureInfo.InvariantCulture);
             if (!double.IsFinite(seconds)) throw new FormatException("timestamp is not finite");
             var packetId = long.Parse(fields[1], NumberStyles.Integer, CultureInfo.InvariantCulture);
@@ -193,7 +193,7 @@ public sealed class KingstVisDecodedI2cAdapter : ISourceAdapter
         try
         {
             var fields = DelimitedText.ParseCsvLine(line);
-            if (fields.Length != LegacyByteHeader.Length) throw new FormatException($"expected {LegacyByteHeader.Length} columns, got {fields.Length}");
+            if (fields.Length != _legacyByteHeader.Length) throw new FormatException($"expected {_legacyByteHeader.Length} columns, got {fields.Length}");
             var operation = ParseOperation(fields[4]);
             var seconds = double.Parse(fields[0], NumberStyles.Float, CultureInfo.InvariantCulture);
             if (!double.IsFinite(seconds)) throw new FormatException("timestamp is not finite");
@@ -321,8 +321,8 @@ public sealed class KingstVisDecodedI2cAdapter : ISourceAdapter
 
     private static Dialect DetectDialect(string? header)
     {
-        if (DelimitedText.HeaderEquals(header, TransactionHeader)) return Dialect.TransactionRow;
-        if (DelimitedText.HeaderEquals(header, LegacyByteHeader)) return Dialect.LegacyByteRow;
+        if (DelimitedText.HeaderEquals(header, _transactionHeader)) return Dialect.TransactionRow;
+        if (DelimitedText.HeaderEquals(header, _legacyByteHeader)) return Dialect.LegacyByteRow;
         return Dialect.None;
     }
 

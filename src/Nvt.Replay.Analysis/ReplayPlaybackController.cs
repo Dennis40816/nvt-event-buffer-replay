@@ -136,13 +136,13 @@ public sealed class ReplayPlaybackController
     public static readonly TimeSpan MinimumVisualInterval = TimeSpan.FromMilliseconds(16);
     private const int MaximumSpeedFrameAdvance = 50;
 
-    private IReadOnlyList<ReplayTimelineEntry> timeline = Array.Empty<ReplayTimelineEntry>();
-    private ReplayAutoPauseIndex? autoPauseIndex;
-    private Func<int, int, int?>? firstReviewPauseIndex;
-    private TimeSpan scheduledElapsed;
+    private IReadOnlyList<ReplayTimelineEntry> _timeline = Array.Empty<ReplayTimelineEntry>();
+    private ReplayAutoPauseIndex? _autoPauseIndex;
+    private Func<int, int, int?>? _firstReviewPauseIndex;
+    private TimeSpan _scheduledElapsed;
 
     /// <summary>Gets the number of entries in the loaded replay timeline.</summary>
-    public int Count => timeline.Count;
+    public int Count => _timeline.Count;
     /// <summary>Gets the current logical frame index, or minus one when no frame is selected.</summary>
     public int CurrentIndex { get; private set; } = -1;
     /// <summary>Indicates whether the controller is accepting advances for active playback.</summary>
@@ -171,14 +171,14 @@ public sealed class ReplayPlaybackController
         Func<int, int, int?>? nextFirstReviewPauseIndex = null)
     {
         ArgumentNullException.ThrowIfNull(nextTimeline);
-        timeline = nextTimeline;
-        autoPauseIndex = nextAutoPauseIndex;
-        firstReviewPauseIndex = nextFirstReviewPauseIndex;
+        _timeline = nextTimeline;
+        _autoPauseIndex = nextAutoPauseIndex;
+        _firstReviewPauseIndex = nextFirstReviewPauseIndex;
         CurrentIndex = -1;
         LoopEnabled = false;
         LoopStart = null;
         LoopEnd = null;
-        scheduledElapsed = TimeSpan.Zero;
+        _scheduledElapsed = TimeSpan.Zero;
         IsPlaying = false;
         Generation++;
     }
@@ -189,17 +189,17 @@ public sealed class ReplayPlaybackController
     /// <summary>Selects the clamped logical frame index and returns it, or returns minus one for an empty timeline.</summary>
     public int Seek(int logicalIndex)
     {
-        if (timeline.Count == 0)
+        if (_timeline.Count == 0)
         {
             CurrentIndex = -1;
             return CurrentIndex;
         }
 
-        var clamped = Math.Clamp(logicalIndex, 0, timeline.Count - 1);
+        var clamped = Math.Clamp(logicalIndex, 0, _timeline.Count - 1);
         if (clamped != CurrentIndex)
         {
             CurrentIndex = clamped;
-            scheduledElapsed = TimeSpan.Zero;
+            _scheduledElapsed = TimeSpan.Zero;
         }
         return CurrentIndex;
     }
@@ -214,17 +214,17 @@ public sealed class ReplayPlaybackController
     /// <summary>Starts playback with a new generation unless the timeline is empty or the enabled loop is invalid.</summary>
     public ReplayPlaybackStart Play()
     {
-        if (timeline.Count == 0)
+        if (_timeline.Count == 0)
             return new ReplayPlaybackStart(ReplayPlaybackStartKind.Empty, Generation, -1);
         if (HasInvalidLoop())
             return new ReplayPlaybackStart(ReplayPlaybackStartKind.InvalidLoop, Generation, CurrentIndex);
 
-        if (CurrentIndex >= timeline.Count - 1)
+        if (CurrentIndex >= _timeline.Count - 1)
             CurrentIndex = LoopEnabled ? LoopStart ?? 0 : 0;
         else if (CurrentIndex < 0)
             CurrentIndex = 0;
 
-        scheduledElapsed = TimeSpan.Zero;
+        _scheduledElapsed = TimeSpan.Zero;
         IsPlaying = true;
         Generation++;
         return new ReplayPlaybackStart(ReplayPlaybackStartKind.Started, Generation, CurrentIndex);
@@ -235,7 +235,7 @@ public sealed class ReplayPlaybackController
     {
         if (!IsPlaying) return false;
         IsPlaying = false;
-        scheduledElapsed = TimeSpan.Zero;
+        _scheduledElapsed = TimeSpan.Zero;
         Generation++;
         return true;
     }
@@ -292,14 +292,14 @@ public sealed class ReplayPlaybackController
             }
 
             CurrentIndex = LoopStart!.Value;
-            scheduledElapsed = TimeSpan.Zero;
+            _scheduledElapsed = TimeSpan.Zero;
             return Operation(ReplayPlaybackOperationKind.LoopRestart, generation, CurrentIndex);
         }
 
         var due = Rate.IsMaximum
-            ? scheduledElapsed + MinimumVisualInterval
+            ? _scheduledElapsed + MinimumVisualInterval
             : ReplayPlaybackSchedule.NextVisualDue(
-                scheduledElapsed,
+                _scheduledElapsed,
                 DelayBetween(CurrentIndex, CurrentIndex + 1),
                 MinimumVisualInterval);
         return new ReplayPlaybackOperation(
@@ -325,26 +325,26 @@ public sealed class ReplayPlaybackController
         {
             var elapsedTicks = Math.Max(
                 MinimumVisualInterval.Ticks,
-                actualElapsed.Ticks - scheduledElapsed.Ticks);
+                actualElapsed.Ticks - _scheduledElapsed.Ticks);
             var dueSteps = Math.Max(1L, elapsedTicks / MinimumVisualInterval.Ticks);
             var availableSteps = Math.Max(1L, (end - CurrentIndex + MaximumSpeedFrameAdvance - 1L) / MaximumSpeedFrameAdvance);
             var steps = Math.Min(dueSteps, availableSteps);
             var advance = Math.Min((long)end - CurrentIndex, steps * MaximumSpeedFrameAdvance);
             next = CurrentIndex + (int)advance;
             if (pause is { } decision && decision.LogicalIndex <= next) next = decision.LogicalIndex;
-            scheduledElapsed = AddSaturated(scheduledElapsed, MultiplySaturated(MinimumVisualInterval, steps));
+            _scheduledElapsed = AddSaturated(_scheduledElapsed, MultiplySaturated(MinimumVisualInterval, steps));
         }
         else
         {
             var position = ReplayPlaybackSchedule.CatchUp(
                 CurrentIndex,
                 end,
-                scheduledElapsed,
+                _scheduledElapsed,
                 actualElapsed,
                 DelayBetween,
                 pause?.LogicalIndex);
             next = position.LogicalIndex;
-            scheduledElapsed = position.ScheduledElapsed;
+            _scheduledElapsed = position.ScheduledElapsed;
         }
 
         CurrentIndex = next;
@@ -355,7 +355,7 @@ public sealed class ReplayPlaybackController
                 ReplayPlaybackOperationKind.Pause,
                 generation,
                 next,
-                scheduledElapsed,
+                _scheduledElapsed,
                 pause);
         }
         return Operation(ReplayPlaybackOperationKind.Move, generation, next);
@@ -364,10 +364,10 @@ public sealed class ReplayPlaybackController
     /// <summary>Calculates the nonnegative delay between two timeline entries using the selected clock and speed multiplier.</summary>
     public TimeSpan DelayBetween(int current, int next)
     {
-        if ((uint)current >= (uint)timeline.Count) throw new ArgumentOutOfRangeException(nameof(current));
-        if ((uint)next >= (uint)timeline.Count || next < current) throw new ArgumentOutOfRangeException(nameof(next));
-        var currentEntry = timeline[current];
-        var nextEntry = timeline[next];
+        if ((uint)current >= (uint)_timeline.Count) throw new ArgumentOutOfRangeException(nameof(current));
+        if ((uint)next >= (uint)_timeline.Count || next < current) throw new ArgumentOutOfRangeException(nameof(next));
+        var currentEntry = _timeline[current];
+        var nextEntry = _timeline[next];
         var delay = ClockDomain switch
         {
             ReplayPlaybackClockDomain.Frame => nextEntry.FrameTime - currentEntry.FrameTime,
@@ -378,7 +378,7 @@ public sealed class ReplayPlaybackController
         return ScaleSaturated(delay, Rate.Multiplier);
     }
 
-    private int PlaybackEnd => LoopEnabled ? LoopEnd ?? timeline.Count - 1 : timeline.Count - 1;
+    private int PlaybackEnd => LoopEnabled ? LoopEnd ?? _timeline.Count - 1 : _timeline.Count - 1;
 
     private bool HasInvalidLoop() =>
         LoopEnabled &&
@@ -386,8 +386,8 @@ public sealed class ReplayPlaybackController
 
     private ReplayPlaybackPauseDecision? FirstPause(int exclusiveStart, int inclusiveEnd)
     {
-        var review = firstReviewPauseIndex?.Invoke(exclusiveStart, inclusiveEnd);
-        var automatic = autoPauseIndex?.FirstAfter(
+        var review = _firstReviewPauseIndex?.Invoke(exclusiveStart, inclusiveEnd);
+        var automatic = _autoPauseIndex?.FirstAfter(
             exclusiveStart,
             inclusiveEnd,
             PauseOptions.PauseOnBreak,
@@ -412,14 +412,14 @@ public sealed class ReplayPlaybackController
     {
         if (!IsPlaying)
             return new ReplayPlaybackConfigurationChange(true, false, Generation);
-        scheduledElapsed = TimeSpan.Zero;
+        _scheduledElapsed = TimeSpan.Zero;
         Generation++;
         return new ReplayPlaybackConfigurationChange(true, true, Generation);
     }
 
-    private int? ClampOptional(int? value) => value is null || timeline.Count == 0
+    private int? ClampOptional(int? value) => value is null || _timeline.Count == 0
         ? value
-        : Math.Clamp(value.Value, 0, timeline.Count - 1);
+        : Math.Clamp(value.Value, 0, _timeline.Count - 1);
 
     private bool Accepts(int generation) => IsPlaying && generation == Generation;
 
@@ -427,10 +427,10 @@ public sealed class ReplayPlaybackController
         ReplayPlaybackOperationKind kind,
         int generation,
         int logicalIndex) =>
-        new(kind, generation, logicalIndex, scheduledElapsed);
+        new(kind, generation, logicalIndex, _scheduledElapsed);
 
     private ReplayPlaybackOperation Stale(int generation) =>
-        new(ReplayPlaybackOperationKind.Stale, generation, CurrentIndex, scheduledElapsed);
+        new(ReplayPlaybackOperationKind.Stale, generation, CurrentIndex, _scheduledElapsed);
 
     private static TimeSpan ScaleSaturated(TimeSpan value, double divisor)
     {

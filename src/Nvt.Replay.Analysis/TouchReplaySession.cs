@@ -169,11 +169,11 @@ public interface ITouchReplaySession
 /// <summary>Reconstructs replay snapshots and host contact state from frame projections using cached checkpoints.</summary>
 public class TouchReplaySession<TFrame> : ITouchReplaySession
 {
-    private readonly IReadOnlyList<TFrame> frames;
+    private readonly IReadOnlyList<TFrame> _frames;
     private readonly IReadOnlyList<TouchReplayFrameProjection> projections;
-    private readonly IReadOnlyList<ReplayTimelineEntry> timeline;
-    private readonly SortedDictionary<int, HostCheckpoint> checkpoints = [];
-    private readonly TouchReplayOptions options;
+    private readonly IReadOnlyList<ReplayTimelineEntry> _timeline;
+    private readonly SortedDictionary<int, HostCheckpoint> _checkpoints = [];
+    private readonly TouchReplayOptions _options;
 
     /// <summary>Creates frame projections, replay timelines, host-state checkpoints, and capture-end diagnostics.</summary>
     protected TouchReplaySession(
@@ -183,24 +183,24 @@ public class TouchReplaySession<TFrame> : ITouchReplaySession
     {
         ArgumentNullException.ThrowIfNull(frames);
         ArgumentNullException.ThrowIfNull(projector);
-        this.frames = frames;
-        this.options = options ?? TouchReplayOptions.Default;
-        ValidateOptions(this.options);
+        this._frames = frames;
+        this._options = options ?? TouchReplayOptions.Default;
+        ValidateOptions(this._options);
         projections = frames.Select(projector).ToArray();
         AllReportedContacts = projections.SelectMany(item => item.ReportedContacts).ToArray();
-        FrameInterval = this.options.DefaultFrameInterval;
-        timeline = BuildTimeline(projections, FrameInterval, this.options);
+        FrameInterval = this._options.DefaultFrameInterval;
+        _timeline = BuildTimeline(projections, FrameInterval, this._options);
         Diagnostics = BuildCheckpointsAndDiagnostics();
     }
 
     /// <inheritdoc />
-    public int Count => frames.Count;
+    public int Count => _frames.Count;
     /// <inheritdoc />
-    public int CheckpointCount => checkpoints.Count;
+    public int CheckpointCount => _checkpoints.Count;
     /// <inheritdoc />
     public TimeSpan FrameInterval { get; }
     /// <inheritdoc />
-    public IReadOnlyList<ReplayTimelineEntry> Timeline => timeline;
+    public IReadOnlyList<ReplayTimelineEntry> Timeline => _timeline;
     /// <inheritdoc />
     public IReadOnlyList<ReplayDiagnostic> Diagnostics { get; }
     /// <inheritdoc />
@@ -209,15 +209,15 @@ public class TouchReplaySession<TFrame> : ITouchReplaySession
     /// <summary>Reconstructs a typed snapshot at the requested logical frame index from the nearest cached checkpoint.</summary>
     public TouchReplaySnapshot<TFrame> Seek(int logicalIndex)
     {
-        if (logicalIndex < 0 || logicalIndex >= frames.Count)
+        if (logicalIndex < 0 || logicalIndex >= _frames.Count)
         {
             throw new ArgumentOutOfRangeException(nameof(logicalIndex));
         }
 
-        var checkpointIndex = checkpoints.ContainsKey(logicalIndex)
+        var checkpointIndex = _checkpoints.ContainsKey(logicalIndex)
             ? logicalIndex
-            : logicalIndex - (logicalIndex % options.CheckpointInterval);
-        var state = checkpoints[checkpointIndex];
+            : logicalIndex - (logicalIndex % _options.CheckpointInterval);
+        var state = _checkpoints[checkpointIndex];
         for (var index = checkpointIndex + 1; index <= logicalIndex; index++)
         {
             state = Apply(state, projections[index]);
@@ -232,7 +232,7 @@ public class TouchReplaySession<TFrame> : ITouchReplaySession
     public IEnumerable<ITouchReplaySnapshot> EnumerateSnapshots(CancellationToken cancellationToken = default)
     {
         var state = HostCheckpoint.Empty;
-        for (var index = 0; index < frames.Count; index++)
+        for (var index = 0; index < _frames.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
             state = Apply(state, projections[index]);
@@ -243,32 +243,32 @@ public class TouchReplaySession<TFrame> : ITouchReplaySession
     /// <summary>Returns the snapshot at the supplied logical index plus the delta, clamped to the loaded frame range.</summary>
     public TouchReplaySnapshot<TFrame> Step(int logicalIndex, int delta)
     {
-        if (frames.Count == 0)
+        if (_frames.Count == 0)
         {
             throw new InvalidOperationException("Cannot step an empty replay session.");
         }
-        return Seek(Math.Clamp(logicalIndex + delta, 0, frames.Count - 1));
+        return Seek(Math.Clamp(logicalIndex + delta, 0, _frames.Count - 1));
     }
 
     private IReadOnlyList<ReplayDiagnostic> BuildCheckpointsAndDiagnostics()
     {
-        if (frames.Count == 0)
+        if (_frames.Count == 0)
         {
             return [];
         }
 
         var state = HostCheckpoint.Empty;
-        for (var index = 0; index < frames.Count; index++)
+        for (var index = 0; index < _frames.Count; index++)
         {
             state = Apply(state, projections[index]);
-            if (index % options.CheckpointInterval == 0)
+            if (index % _options.CheckpointInterval == 0)
             {
-                checkpoints[index] = state;
+                _checkpoints[index] = state;
             }
         }
-        if (!checkpoints.ContainsKey(frames.Count - 1))
+        if (!_checkpoints.ContainsKey(_frames.Count - 1))
         {
-            checkpoints[frames.Count - 1] = state;
+            _checkpoints[_frames.Count - 1] = state;
         }
 
         var active = state.Contacts.Values.Where(contact => contact.IsActive).OrderBy(contact => contact.Id).ToArray();
@@ -312,9 +312,9 @@ public class TouchReplaySession<TFrame> : ITouchReplaySession
         var projection = projections[logicalIndex];
         return new TouchReplaySnapshot<TFrame>(
             logicalIndex,
-            frames[logicalIndex],
+            _frames[logicalIndex],
             projection,
-            timeline[logicalIndex],
+            _timeline[logicalIndex],
             projection.ReportedContacts,
             state.Contacts.Values.OrderBy(contact => contact.Id).ToArray(),
             state.GlobalPalm,
