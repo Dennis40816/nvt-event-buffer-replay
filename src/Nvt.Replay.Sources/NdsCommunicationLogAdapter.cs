@@ -175,8 +175,8 @@ public sealed partial class NdsCommunicationLogAdapter : ISourceAdapter
 
     private sealed class PendingRecord
     {
-        private readonly List<byte> data = [];
-        private readonly StringBuilder rawText = new();
+        private readonly List<byte> _data = [];
+        private readonly StringBuilder _rawText = new();
 
         private PendingRecord(
             DateTimeOffset timestamp,
@@ -226,19 +226,19 @@ public sealed partial class NdsCommunicationLogAdapter : ISourceAdapter
             }
             var count = int.Parse(match.Groups["count"].Value, CultureInfo.InvariantCulture);
             var pending = new PendingRecord(timestamp, operation, match.Groups["target"].Value, address, count, lineNumber, byteOffset);
-            pending.rawText.Append(line);
+            pending._rawText.Append(line);
             pending.AppendBytes(match.Groups["data"].Value);
             return pending;
         }
 
         public void Append(string line)
         {
-            if (rawText.Length > 0)
+            if (_rawText.Length > 0)
             {
-                rawText.AppendLine();
+                _rawText.AppendLine();
             }
 
-            rawText.Append(line);
+            _rawText.Append(line);
             AppendBytes(line);
         }
 
@@ -246,7 +246,7 @@ public sealed partial class NdsCommunicationLogAdapter : ISourceAdapter
         {
             foreach (Match match in ByteTokenPattern().Matches(text))
             {
-                data.Add(byte.Parse(match.ValueSpan[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture));
+                _data.Add(byte.Parse(match.ValueSpan[2..], NumberStyles.HexNumber, CultureInfo.InvariantCulture));
             }
         }
 
@@ -279,8 +279,8 @@ public sealed partial class NdsCommunicationLogAdapter : ISourceAdapter
                 Target,
                 paintCarriesI2cAddress ? null : Address,
                 DeclaredByteCount,
-                data.ToArray(),
-                rawText.ToString(),
+                _data.ToArray(),
+                _rawText.ToString(),
                 new SourceLocation(ByteOffset, LineNumber),
                 transport,
                 sourceFields));

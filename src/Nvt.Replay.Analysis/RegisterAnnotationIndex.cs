@@ -23,7 +23,7 @@ public sealed record RegisterAnnotation(
 /// <summary>Holds register annotations, profile information and diagnostics for a set of source records.</summary>
 public sealed class RegisterAnnotationProjection
 {
-    private readonly IReadOnlyDictionary<string, RegisterAnnotation> annotations;
+    private readonly ReadOnlyDictionary<string, RegisterAnnotation> _annotations;
 
     internal RegisterAnnotationProjection(
         NvtRegisterProfile? profile,
@@ -33,7 +33,7 @@ public sealed class RegisterAnnotationProjection
     {
         Profile = profile;
         ProfileIdentity = profileIdentity;
-        this.annotations = new ReadOnlyDictionary<string, RegisterAnnotation>(
+        this._annotations = new ReadOnlyDictionary<string, RegisterAnnotation>(
             new Dictionary<string, RegisterAnnotation>(annotations, StringComparer.Ordinal));
         Diagnostics = diagnostics;
     }
@@ -45,7 +45,7 @@ public sealed class RegisterAnnotationProjection
     public NvtRegisterProfileIdentity ProfileIdentity { get; }
 
     /// <summary>Gets the number of source record annotations in this projection.</summary>
-    public int Count => annotations.Count;
+    public int Count => _annotations.Count;
 
     /// <summary>Gets the diagnostics produced while observing register activity in source record order.</summary>
     public IReadOnlyList<ReplayDiagnostic> Diagnostics { get; }
@@ -54,12 +54,12 @@ public sealed class RegisterAnnotationProjection
     public bool TryGet(SourceRecord record, out RegisterAnnotation annotation)
     {
         ArgumentNullException.ThrowIfNull(record);
-        return annotations.TryGetValue(record.StableId, out annotation!);
+        return _annotations.TryGetValue(record.StableId, out annotation!);
     }
 
     /// <summary>Gets the annotation for a source record identifier, or null if none exists.</summary>
     public RegisterAnnotation? Find(string sourceRecordId) =>
-        annotations.GetValueOrDefault(sourceRecordId);
+        _annotations.GetValueOrDefault(sourceRecordId);
 
     /// <summary>Builds read-only fields by filtering projected source fields and overlaying any register annotation.</summary>
     public IReadOnlyDictionary<string, string> EffectiveFields(SourceRecord record)
@@ -71,7 +71,7 @@ public sealed class RegisterAnnotationProjection
         {
             foreach (var field in record.SourceFields)
             {
-                if (!ProjectedFieldKeys.Contains(field.Key) ||
+                if (!_projectedFieldKeys.Contains(field.Key) ||
                     offsetOnly && field.Key is "register_name" or "register_address" or "register_offset")
                 {
                     result[field.Key] = field.Value;
@@ -86,7 +86,7 @@ public sealed class RegisterAnnotationProjection
         return new ReadOnlyDictionary<string, string>(result);
     }
 
-    private static readonly IReadOnlySet<string> ProjectedFieldKeys = new HashSet<string>(StringComparer.Ordinal)
+    private static readonly HashSet<string> _projectedFieldKeys = new HashSet<string>(StringComparer.Ordinal)
     {
         "register_profile",
         "register_profile_resolution",
@@ -108,15 +108,15 @@ public sealed class RegisterAnnotationProjection
 /// <summary>Builds and caches register annotation projections by profile identity for source records.</summary>
 public sealed class RegisterAnnotationIndex
 {
-    private readonly object gate = new();
-    private readonly IReadOnlyList<SourceRecord> records;
-    private readonly Dictionary<NvtRegisterProfileIdentity, RegisterAnnotationProjection> projections = [];
+    private readonly Lock _gate = new();
+    private readonly IReadOnlyList<SourceRecord> _records;
+    private readonly Dictionary<NvtRegisterProfileIdentity, RegisterAnnotationProjection> _projections = [];
 
     /// <summary>Creates an annotation index over the supplied source records.</summary>
     public RegisterAnnotationIndex(IReadOnlyList<SourceRecord> records)
     {
         ArgumentNullException.ThrowIfNull(records);
-        this.records = records;
+        this._records = records;
     }
 
     /// <summary>Gets or builds a cached projection using the selected profile or automatic register lookup.</summary>
@@ -126,18 +126,18 @@ public sealed class RegisterAnnotationIndex
     {
         cancellationToken.ThrowIfCancellationRequested();
         var identity = profile?.Identity ?? NvtRegisterCatalog.AutomaticProfileIdentity;
-        lock (gate)
+        lock (_gate)
         {
-            if (projections.TryGetValue(identity, out var cached)) return cached;
+            if (_projections.TryGetValue(identity, out var cached)) return cached;
         }
 
         var annotations = new Dictionary<string, RegisterAnnotation>(StringComparer.Ordinal);
         var diagnostics = new List<ReplayDiagnostic>();
         var monitor = new NvtRegisterActivityMonitor();
-        for (var index = 0; index < records.Count; index++)
+        for (var index = 0; index < _records.Count; index++)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            var record = records[index];
+            var record = _records[index];
             RegisterAnnotation? annotation = null;
             var address = record.Address;
             var inferredFromProfile = false;
@@ -168,10 +168,10 @@ public sealed class RegisterAnnotationIndex
 
         cancellationToken.ThrowIfCancellationRequested();
         var projection = new RegisterAnnotationProjection(profile, identity, annotations, diagnostics.ToArray());
-        lock (gate)
+        lock (_gate)
         {
-            if (projections.TryGetValue(identity, out var cached)) return cached;
-            projections.Add(identity, projection);
+            if (_projections.TryGetValue(identity, out var cached)) return cached;
+            _projections.Add(identity, projection);
             return projection;
         }
     }

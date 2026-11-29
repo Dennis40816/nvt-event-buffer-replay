@@ -13,7 +13,7 @@ public sealed record NvtFwCommand(byte Code, string Name, bool Confirmed)
 /// <summary>Resolves firmware command bytes using the common command-name table.</summary>
 public static class NvtFwCommandParser
 {
-    private static readonly IReadOnlyDictionary<byte, string> CommonCommands = new Dictionary<byte, string>
+    private static readonly Dictionary<byte, string> _commonCommands = new Dictionary<byte, string>
     {
         [0x11] = "Enter Deep Sleep Mode",
         [0x12] = "Enter Power Down Mode",
@@ -51,7 +51,7 @@ public static class NvtFwCommandParser
     {
         if (payload.Count == 0) return null;
         var code = payload[0];
-        return CommonCommands.TryGetValue(code, out var name)
+        return _commonCommands.TryGetValue(code, out var name)
             ? new NvtFwCommand(code, name, Confirmed: true)
             : new NvtFwCommand(code, $"Unknown FW Command 0x{code:X2}", Confirmed: false);
     }

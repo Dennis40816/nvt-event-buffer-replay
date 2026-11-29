@@ -90,7 +90,7 @@ public static partial class NvtRegisterProfileFile
     public const int CurrentSchemaVersion = 1;
     private const uint MaximumNvtAddress = 0xFFFFFF;
 
-    private static readonly JsonSerializerOptions ReadOptions = CreateReadOptions();
+    private static readonly JsonSerializerOptions _readOptions = CreateReadOptions();
 
     /// <summary>Creates a validated v1 register-profile document with a computed content SHA-256.</summary>
     public static NvtRegisterProfileDocumentV1 CreateV1(
@@ -175,7 +175,7 @@ public static partial class NvtRegisterProfileFile
                     $"Unknown register-profile schemaVersion {schemaVersion}; supported version is {CurrentSchemaVersion}.");
             }
 
-            var document = JsonSerializer.Deserialize<NvtRegisterProfileDocumentV1>(json, ReadOptions) ??
+            var document = JsonSerializer.Deserialize<NvtRegisterProfileDocumentV1>(json, _readOptions) ??
                 throw new NvtRegisterProfileValidationException("The register-profile document is empty.");
             Validate(document);
             return document;

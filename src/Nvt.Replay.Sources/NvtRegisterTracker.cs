@@ -5,14 +5,14 @@ namespace Nvt.Replay.Sources;
 /// <summary>Tracks per-slave I2C page selections and pending writes to resolve and annotate register accesses.</summary>
 public sealed class NvtRegisterTracker
 {
-    private readonly Dictionary<int, uint> pageBySlave = [];
-    private readonly Dictionary<int, List<IReadOnlyList<byte>>> pendingWritesBySlave = [];
+    private readonly Dictionary<int, uint> _pageBySlave = [];
+    private readonly Dictionary<int, List<IReadOnlyList<byte>>> _pendingWritesBySlave = [];
 
     /// <summary>Clears all tracked I2C page selections and pending write commands.</summary>
     public void ResetEvidence()
     {
-        pageBySlave.Clear();
-        pendingWritesBySlave.Clear();
+        _pageBySlave.Clear();
+        _pendingWritesBySlave.Clear();
     }
 
     /// <summary>Observes I2C traffic and returns the record with any resolved register address and annotations.</summary>
@@ -33,7 +33,7 @@ public sealed class NvtRegisterTracker
         }
 
         var commands = new List<IReadOnlyList<byte>>();
-        if (pendingWritesBySlave.Remove(transport.SlaveAddress, out var pending))
+        if (_pendingWritesBySlave.Remove(transport.SlaveAddress, out var pending))
         {
             commands.AddRange(pending);
         }
@@ -62,29 +62,29 @@ public sealed class NvtRegisterTracker
     {
         if (record.Data.Count == 0)
         {
-            pendingWritesBySlave.Remove(slave);
+            _pendingWritesBySlave.Remove(slave);
             return record;
         }
 
         var command = record.Data.ToArray();
         if (TryGetPageSelection(command, out var selectedPage))
         {
-            pageBySlave[slave] = selectedPage;
-            pendingWritesBySlave[slave] = [command];
+            _pageBySlave[slave] = selectedPage;
+            _pendingWritesBySlave[slave] = [command];
             return record;
         }
 
         if (command.Length == 1)
         {
-            var pending = pendingWritesBySlave.GetOrAdd(slave);
+            var pending = _pendingWritesBySlave.GetOrAdd(slave);
             pending.RemoveAll(item => item.Count == 0 || item[0] != 0xFF);
             pending.Add(command);
             return record;
         }
 
-        pendingWritesBySlave.Remove(slave, out var preceding);
+        _pendingWritesBySlave.Remove(slave, out var preceding);
         var offset = command[0];
-        var address = pageBySlave.TryGetValue(slave, out var page) ? page + offset : (uint?)null;
+        var address = _pageBySlave.TryGetValue(slave, out var page) ? page + offset : (uint?)null;
         var fields = new Dictionary<string, string>(record.SourceFields ?? new Dictionary<string, string>(), StringComparer.Ordinal)
         {
             ["register_offset"] = $"0x{offset:X2}",
@@ -107,8 +107,8 @@ public sealed class NvtRegisterTracker
         var annotated = NvtRegisterCatalog.Annotate(withAddress with { Data = payload });
         if (address == 0xFF0FE && payload is [0x69, ..])
         {
-            pageBySlave.Remove(slave);
-            pendingWritesBySlave.Remove(slave);
+            _pageBySlave.Remove(slave);
+            _pendingWritesBySlave.Remove(slave);
         }
         return annotated with { Data = record.Data, DeclaredByteCount = record.DeclaredByteCount };
     }
@@ -120,7 +120,7 @@ public sealed class NvtRegisterTracker
         {
             if (TryGetPageSelection(command, out var page))
             {
-                pageBySlave[slave] = page;
+                _pageBySlave[slave] = page;
                 if (command.Count >= 4)
                 {
                     offset = command[3];
@@ -131,7 +131,7 @@ public sealed class NvtRegisterTracker
                 offset = command[0];
             }
         }
-        return offset is { } value && pageBySlave.TryGetValue(slave, out var pageBase)
+        return offset is { } value && _pageBySlave.TryGetValue(slave, out var pageBase)
             ? pageBase + value
             : null;
     }

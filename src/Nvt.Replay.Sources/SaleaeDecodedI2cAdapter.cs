@@ -7,7 +7,7 @@ namespace Nvt.Replay.Sources;
 /// <summary>Reconstructs I2C transactions from Saleae decoded CSV rows as source records.</summary>
 public sealed class SaleaeDecodedI2cAdapter : ISourceAdapter
 {
-    private static readonly string[] Header = ["Time [s]", "Packet ID", "Address", "Data", "Read/Write", "ACK/NAK"];
+    private static readonly string[] _header = ["Time [s]", "Packet ID", "Address", "Data", "Read/Write", "ACK/NAK"];
 
     /// <inheritdoc />
     public string Id => "saleae-decoded-i2c";
@@ -23,7 +23,7 @@ public sealed class SaleaeDecodedI2cAdapter : ISourceAdapter
         }
         using var reader = File.OpenText(path);
         var first = await reader.ReadLineAsync(cancellationToken);
-        return DelimitedText.HeaderEquals(first, Header)
+        return DelimitedText.HeaderEquals(first, _header)
             ? new(Id, DisplayName, ProbeConfidence.High, ["Matched Saleae byte-per-row I2C columns exactly."])
             : None("Saleae byte-per-row I2C columns were not found.");
     }
@@ -37,7 +37,7 @@ public sealed class SaleaeDecodedI2cAdapter : ISourceAdapter
         using var reader = new StreamReader(stream, detectEncodingFromByteOrderMarks: true);
         var layout = TextFileLayout.Detect(context.Path);
         var header = await reader.ReadLineAsync(cancellationToken);
-        if (!DelimitedText.HeaderEquals(header, Header))
+        if (!DelimitedText.HeaderEquals(header, _header))
         {
             SourceDiagnostics.Report(context, DiagnosticSeverity.Error, "SALEAE_UNSUPPORTED_COLUMNS", "Saleae decoded I2C columns do not match the supported schema.", 1);
             yield break;
@@ -160,7 +160,7 @@ public sealed class SaleaeDecodedI2cAdapter : ISourceAdapter
         try
         {
             var fields = DelimitedText.ParseCsvLine(line);
-            if (fields.Length != Header.Length) throw new FormatException($"expected {Header.Length} columns, got {fields.Length}");
+            if (fields.Length != _header.Length) throw new FormatException($"expected {_header.Length} columns, got {fields.Length}");
             var seconds = double.Parse(fields[0], NumberStyles.Float, CultureInfo.InvariantCulture);
             if (!double.IsFinite(seconds)) throw new FormatException("timestamp is not finite");
             var address = DelimitedText.ParseInteger(fields[2]);

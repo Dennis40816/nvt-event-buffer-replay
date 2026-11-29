@@ -131,7 +131,7 @@ public sealed class UnsupportedReplaySidecarVersionException(int version)
 /// <summary>Saves and loads replay sidecars with capture identity checks and external evidence verification.</summary>
 public sealed class ReplaySidecarStore
 {
-    private readonly Func<string, CancellationToken, Task<string>> hashFile;
+    private readonly Func<string, CancellationToken, Task<string>> _hashFile;
 
     /// <summary>Creates a sidecar store that computes evidence hashes with the file SHA-256 hasher.</summary>
     public ReplaySidecarStore() : this((path, token) => FileHasher.ComputeSha256Async(path, token))
@@ -141,7 +141,7 @@ public sealed class ReplaySidecarStore
     // Tests inject the hash step to use a small size limit or a file that changes during the read.
     internal ReplaySidecarStore(Func<string, CancellationToken, Task<string>> hashFile)
     {
-        this.hashFile = hashFile;
+        this._hashFile = hashFile;
     }
 
     private static readonly JsonSerializerOptions JsonOptions = new()
@@ -231,7 +231,7 @@ public sealed class ReplaySidecarStore
                 {
                     hashMatches = string.Equals(
                         reference.Sha256,
-                        await hashFile(resolved, cancellationToken),
+                        await _hashFile(resolved, cancellationToken),
                         StringComparison.OrdinalIgnoreCase);
                 }
                 catch (FileNotHashableException exception)

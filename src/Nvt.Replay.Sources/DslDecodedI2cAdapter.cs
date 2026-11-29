@@ -185,16 +185,16 @@ public sealed partial class DslDecodedI2cAdapter : ISourceAdapter
 
     private sealed class TransactionState(long eventId, int rowStart, long byteOffset, double startSeconds, string analyzerColumn)
     {
-        private string? awaitingAck;
-        private int? readAddress;
-        private int? writeAddress;
-        private double? readSeconds;
-        private bool? addressAcked;
-        private readonly List<byte> readData = [];
-        private readonly List<IReadOnlyList<byte>> writeCommands = [];
-        private List<byte>? currentWriteCommand;
-        private readonly List<bool> readAcks = [];
-        private string? protocolError;
+        private string? _awaitingAck;
+        private int? _readAddress;
+        private int? _writeAddress;
+        private double? _readSeconds;
+        private bool? _addressAcked;
+        private readonly List<byte> _readData = [];
+        private readonly List<IReadOnlyList<byte>> _writeCommands = [];
+        private List<byte>? _currentWriteCommand;
+        private readonly List<bool> _readAcks = [];
+        private string? _protocolError;
 
         public int RowStart { get; } = rowStart;
         public long ByteOffset { get; } = byteOffset;
@@ -203,7 +203,7 @@ public sealed partial class DslDecodedI2cAdapter : ISourceAdapter
         public void BeginRepeatedStart()
         {
             CompleteWriteCommand();
-            awaitingAck = null;
+            _awaitingAck = null;
         }
 
         public void AddValue(string kind, byte value, double seconds)
@@ -211,45 +211,45 @@ public sealed partial class DslDecodedI2cAdapter : ISourceAdapter
             switch (kind)
             {
                 case "Address read":
-                    if (currentWriteCommand is not null) protocolError ??= "DSL changed from write to read without a repeated Start.";
+                    if (_currentWriteCommand is not null) _protocolError ??= "DSL changed from write to read without a repeated Start.";
                     CompleteWriteCommand();
-                    if (writeAddress is not null && writeAddress != value) protocolError ??= "DSL repeated Start changed the slave address.";
-                    readAddress = value;
-                    readSeconds = seconds;
-                    awaitingAck = "address";
+                    if (_writeAddress is not null && _writeAddress != value) _protocolError ??= "DSL repeated Start changed the slave address.";
+                    _readAddress = value;
+                    _readSeconds = seconds;
+                    _awaitingAck = "address";
                     break;
                 case "Address write":
-                    if (currentWriteCommand is not null) protocolError ??= "DSL started another write segment without a repeated Start.";
-                    if (writeAddress is not null && writeAddress != value) protocolError ??= "DSL repeated Start changed the slave address.";
-                    writeAddress = value;
-                    currentWriteCommand = [];
-                    awaitingAck = "other";
+                    if (_currentWriteCommand is not null) _protocolError ??= "DSL started another write segment without a repeated Start.";
+                    if (_writeAddress is not null && _writeAddress != value) _protocolError ??= "DSL repeated Start changed the slave address.";
+                    _writeAddress = value;
+                    _currentWriteCommand = [];
+                    _awaitingAck = "other";
                     break;
-                case "Data read": readData.Add(value); awaitingAck = "read"; break;
+                case "Data read": _readData.Add(value); _awaitingAck = "read"; break;
                 case "Data write":
-                    if (currentWriteCommand is null) protocolError ??= "DSL write data arrived without an Address write segment.";
-                    else currentWriteCommand.Add(value);
-                    awaitingAck = "other";
+                    if (_currentWriteCommand is null) _protocolError ??= "DSL write data arrived without an Address write segment.";
+                    else _currentWriteCommand.Add(value);
+                    _awaitingAck = "other";
                     break;
             }
         }
 
         public void AddAck(bool acked)
         {
-            if (awaitingAck == "address") addressAcked = acked;
-            if (awaitingAck == "read") readAcks.Add(acked);
-            awaitingAck = null;
+            if (_awaitingAck == "address") _addressAcked = acked;
+            if (_awaitingAck == "read") _readAcks.Add(acked);
+            _awaitingAck = null;
         }
 
         public SourceRecord? Finish(SourceOpenContext context, long index, int rowEnd, out string error)
         {
             CompleteWriteCommand();
-            var operation = readAddress is not null ? BusOperation.Read : writeAddress is not null ? BusOperation.Write : BusOperation.Unknown;
-            var slave = readAddress ?? writeAddress;
-            var data = operation == BusOperation.Read ? readData.ToArray() : writeCommands.SelectMany(command => command).ToArray();
-            if (protocolError is not null)
+            var operation = _readAddress is not null ? BusOperation.Read : _writeAddress is not null ? BusOperation.Write : BusOperation.Unknown;
+            var slave = _readAddress ?? _writeAddress;
+            var data = operation == BusOperation.Read ? _readData.ToArray() : _writeCommands.SelectMany(command => command).ToArray();
+            if (_protocolError is not null)
             {
-                error = protocolError;
+                error = _protocolError;
                 return null;
             }
             if (slave is null || operation == BusOperation.Unknown)
@@ -257,16 +257,16 @@ public sealed partial class DslDecodedI2cAdapter : ISourceAdapter
                 error = "DSL transaction has no decoded slave address.";
                 return null;
             }
-            if (operation == BusOperation.Read && readData.Count != readAcks.Count)
+            if (operation == BusOperation.Read && _readData.Count != _readAcks.Count)
             {
-                error = $"DSL read data/ACK count mismatch ({readData.Count}/{readAcks.Count}).";
+                error = $"DSL read data/ACK count mismatch ({_readData.Count}/{_readAcks.Count}).";
                 return null;
             }
             error = string.Empty;
             return new SourceRecord(
                 index,
                 $"{context.SourceId}:L{RowStart}-L{rowEnd}",
-                DateTimeOffset.UnixEpoch + TimeSpan.FromSeconds(readSeconds ?? startSeconds),
+                DateTimeOffset.UnixEpoch + TimeSpan.FromSeconds(_readSeconds ?? startSeconds),
                 operation,
                 slave == 1 ? "TP" : $"I2C 0x{slave:X2}",
                 null,
@@ -276,26 +276,26 @@ public sealed partial class DslDecodedI2cAdapter : ISourceAdapter
                 new SourceLocation(ByteOffset, RowStart),
                 new I2cTransport(
                     slave.Value,
-                    operation == BusOperation.Read ? writeCommands : [],
-                    operation == BusOperation.Read ? readAcks : [],
-                    addressAcked),
+                    operation == BusOperation.Read ? _writeCommands : [],
+                    operation == BusOperation.Read ? _readAcks : [],
+                    _addressAcked),
                 new Dictionary<string, string>
                 {
                     ["adapter"] = "dsl",
                     ["event_id"] = eventId.ToString(CultureInfo.InvariantCulture),
                     ["row_start"] = RowStart.ToString(CultureInfo.InvariantCulture),
                     ["row_end"] = rowEnd.ToString(CultureInfo.InvariantCulture),
-                    ["time_seconds"] = (readSeconds ?? startSeconds).ToString("R", CultureInfo.InvariantCulture),
+                    ["time_seconds"] = (_readSeconds ?? startSeconds).ToString("R", CultureInfo.InvariantCulture),
                     ["analyzer_column"] = analyzerColumn,
                 });
         }
 
         private void CompleteWriteCommand()
         {
-            if (currentWriteCommand is null) return;
-            if (currentWriteCommand.Count == 0) protocolError ??= "DSL write segment contains no data bytes.";
-            else writeCommands.Add(currentWriteCommand.ToArray());
-            currentWriteCommand = null;
+            if (_currentWriteCommand is null) return;
+            if (_currentWriteCommand.Count == 0) _protocolError ??= "DSL write segment contains no data bytes.";
+            else _writeCommands.Add(_currentWriteCommand.ToArray());
+            _currentWriteCommand = null;
         }
     }
 }

@@ -19,13 +19,13 @@ public sealed record ReplayAutomaticPause(int LogicalIndex, ReplayAutomaticPause
 /// <summary>Indexes snapshots containing non-invalid Break contacts or an AllBreak flag for automatic replay pauses.</summary>
 public sealed class ReplayAutoPauseIndex
 {
-    private readonly int[] breakIndices;
-    private readonly int[] allBreakIndices;
+    private readonly int[] _breakIndices;
+    private readonly int[] _allBreakIndices;
 
     private ReplayAutoPauseIndex(int[] breakIndices, int[] allBreakIndices)
     {
-        this.breakIndices = breakIndices;
-        this.allBreakIndices = allBreakIndices;
+        this._breakIndices = breakIndices;
+        this._allBreakIndices = allBreakIndices;
     }
 
     /// <summary>Builds an automatic pause index by seeking every logical frame in the replay session.</summary>
@@ -62,8 +62,8 @@ public sealed class ReplayAutoPauseIndex
         bool pauseOnAllBreak)
     {
         if (inclusiveEnd <= exclusiveStart || (!pauseOnBreak && !pauseOnAllBreak)) return null;
-        var breakIndex = pauseOnBreak ? FirstInRange(breakIndices, exclusiveStart, inclusiveEnd) : null;
-        var allBreakIndex = pauseOnAllBreak ? FirstInRange(allBreakIndices, exclusiveStart, inclusiveEnd) : null;
+        var breakIndex = pauseOnBreak ? FirstInRange(_breakIndices, exclusiveStart, inclusiveEnd) : null;
+        var allBreakIndex = pauseOnAllBreak ? FirstInRange(_allBreakIndices, exclusiveStart, inclusiveEnd) : null;
         if (breakIndex is null && allBreakIndex is null) return null;
         if (allBreakIndex is null || breakIndex is not null && breakIndex <= allBreakIndex)
             return new ReplayAutomaticPause(breakIndex!.Value, ReplayAutomaticPauseKind.Break);
