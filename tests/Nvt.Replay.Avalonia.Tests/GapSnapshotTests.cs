@@ -112,7 +112,7 @@ public sealed class GapSnapshotTests
         {
             await OpenDecodedFixtureAsync(window);
             await SelectOutputAsync(window);
-            handle = window.StartOutputExportJob(async (cancellationToken, progress) =>
+            handle = window.StartOutputExportJob(async Task<ReplayExportResult> (cancellationToken, progress) =>
             {
                 // Determinate zero progress renders preparation without a moving highlight.
                 progress.Report(new ReplayExportProgress(0, 120, "Preparing MP4 export"));
