@@ -18,7 +18,7 @@ public sealed class ExportJobServiceTests
         ExportJobHandle handle;
         try
         {
-            handle = service.Start(async Task<ReplayExportResult> (_, progress) =>
+            handle = service.Start(async (_, progress) =>
             {
                 operationContext = SynchronizationContext.Current;
                 progress.Report(new ReplayExportProgress(4, 10, "Encoding MP4"));
@@ -32,7 +32,7 @@ public sealed class ExportJobServiceTests
             SynchronizationContext.SetSynchronizationContext(previousContext);
         }
 
-        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await started.Task;
         Assert.True(service.IsActive);
         Assert.Null(operationContext);
         Assert.Equal("Encoding MP4", service.Snapshot.Progress?.Stage);
@@ -53,13 +53,13 @@ public sealed class ExportJobServiceTests
     {
         var service = new ExportJobService();
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var handle = service.Start(async Task<ReplayExportResult> (cancellationToken, _) =>
+        var handle = service.Start(async (cancellationToken, _) =>
         {
             started.SetResult();
             await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
             return Result("unreachable.mp4");
         });
-        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await started.Task;
 
         Assert.True(service.Cancel());
         Assert.False(service.Cancel());
@@ -78,7 +78,7 @@ public sealed class ExportJobServiceTests
         var service = new ExportJobService();
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         ExportJobSnapshot? callbackSnapshot = null;
-        var handle = service.Start(async Task<ReplayExportResult> (cancellationToken, _) =>
+        var handle = service.Start(async (cancellationToken, _) =>
         {
             using var registration = cancellationToken.Register(() =>
             {
@@ -91,7 +91,7 @@ public sealed class ExportJobServiceTests
             await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
             return Result("unreachable.mp4");
         });
-        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await started.Task;
 
         Assert.True(service.Cancel());
         var completed = await handle.Completion;
@@ -106,13 +106,13 @@ public sealed class ExportJobServiceTests
         var service = new ExportJobService();
         var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var release = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var handle = service.Start(async Task<ReplayExportResult> (_, _) =>
+        var handle = service.Start(async (_, _) =>
         {
             started.SetResult();
             await release.Task;
             return Result("stale.mp4");
         });
-        await started.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await started.Task;
 
         Assert.True(service.Cancel());
         release.SetResult();
@@ -137,13 +137,13 @@ public sealed class ExportJobServiceTests
 
         var secondStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var secondRelease = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        var second = service.Start(async Task<ReplayExportResult> (cancellationToken, _) =>
+        var second = service.Start(async (cancellationToken, _) =>
         {
             secondStarted.SetResult();
             await secondRelease.Task.WaitAsync(cancellationToken);
             return Result("second.mp4");
         });
-        await secondStarted.Task.WaitAsync(TimeSpan.FromSeconds(10));
+        await secondStarted.Task;
 
         oldProgress!.Report(new ReplayExportProgress(99, 100, "Stale completion"));
 

@@ -538,27 +538,7 @@
       "symbol": "Wait"
     },
     {
-      "syntaxHash": "e93ccdbb66b36f2e52662d835308ab8a038733700252a4fbdd2d55f7b8662504",
-      "owner": "NFU",
-      "path": "tests/Nvt.Replay.Avalonia.Tests/MainWindowLayoutTests.cs",
-      "rule": "blockingWait",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Tests.MainWindowLayoutTests.Cancelling_a_new_decode_keeps_the_previous_replay_markers_and_ignores_late_progress()",
-      "project": "Nvt.Replay.Avalonia.Tests",
-      "symbol": "Wait"
-    },
-    {
       "syntaxHash": "cd0f63ae5d92697775955dd6177ab34187176f8bdd16e10acf37105b0ec89680",
-      "owner": "NFU",
-      "path": "tests/Nvt.Replay.Avalonia.Tests/MainWindowLayoutTests.cs",
-      "rule": "blockingWait",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Tests.MainWindowLayoutTests.Closing_the_window_cancels_an_inflight_decode_without_late_UI_updates()",
-      "project": "Nvt.Replay.Avalonia.Tests",
-      "symbol": "Wait"
-    },
-    {
-      "syntaxHash": "e93ccdbb66b36f2e52662d835308ab8a038733700252a4fbdd2d55f7b8662504",
       "owner": "NFU",
       "path": "tests/Nvt.Replay.Avalonia.Tests/MainWindowLayoutTests.cs",
       "rule": "blockingWait",
@@ -578,27 +558,7 @@
       "symbol": "Wait"
     },
     {
-      "syntaxHash": "e93ccdbb66b36f2e52662d835308ab8a038733700252a4fbdd2d55f7b8662504",
-      "owner": "NFU",
-      "path": "tests/Nvt.Replay.Avalonia.Tests/MainWindowLayoutTests.cs",
-      "rule": "blockingWait",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Tests.MainWindowLayoutTests.Opening_another_capture_supersedes_an_inflight_decode_without_a_stale_commit()",
-      "project": "Nvt.Replay.Avalonia.Tests",
-      "symbol": "Wait"
-    },
-    {
       "syntaxHash": "cd0f63ae5d92697775955dd6177ab34187176f8bdd16e10acf37105b0ec89680",
-      "owner": "NFU",
-      "path": "tests/Nvt.Replay.Avalonia.Tests/MainWindowLayoutTests.cs",
-      "rule": "blockingWait",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Tests.MainWindowLayoutTests.A_stale_cancelled_load_cannot_overwrite_the_newer_capture_or_busy_state()",
-      "project": "Nvt.Replay.Avalonia.Tests",
-      "symbol": "Wait"
-    },
-    {
-      "syntaxHash": "e93ccdbb66b36f2e52662d835308ab8a038733700252a4fbdd2d55f7b8662504",
       "owner": "NFU",
       "path": "tests/Nvt.Replay.Avalonia.Tests/MainWindowLayoutTests.cs",
       "rule": "blockingWait",
@@ -686,46 +646,6 @@
       "member": "Nvt.Replay.Tests.CaptureAnalysisTests",
       "project": "Nvt.Replay.Tests",
       "symbol": "Nvt.Replay.Tests.CaptureAnalysisTests"
-    },
-    {
-      "syntaxHash": "3f51625b60ff79a0d62c87d3c4705d9d10f7054e2edc8161b73f798ee88dfb0b",
-      "owner": "NFU",
-      "path": "tests/Nvt.Replay.Tests/CaptureDecodeControllerTests.cs",
-      "rule": "blockingWait",
-      "count": 1,
-      "member": "Nvt.Replay.Tests.CaptureDecodeControllerTests.New_operation_cancels_and_prevents_stale_first_publication()",
-      "project": "Nvt.Replay.Tests",
-      "symbol": "Wait"
-    },
-    {
-      "syntaxHash": "3f51625b60ff79a0d62c87d3c4705d9d10f7054e2edc8161b73f798ee88dfb0b",
-      "owner": "NFU",
-      "path": "tests/Nvt.Replay.Tests/CaptureDecodeControllerTests.cs",
-      "rule": "blockingWait",
-      "count": 1,
-      "member": "Nvt.Replay.Tests.CaptureDecodeControllerTests.Cancellation_and_failure_preserve_the_last_successful_result()",
-      "project": "Nvt.Replay.Tests",
-      "symbol": "Wait"
-    },
-    {
-      "syntaxHash": "f1da9df6f7f99e190da73ca6f42c0a05179db4ab2d7a383c1df6dc3871ef2ffb",
-      "owner": "NFU",
-      "path": "tests/Nvt.Replay.Tests/CaptureDecodeControllerTests.cs",
-      "rule": "blockingWait",
-      "count": 1,
-      "member": "Nvt.Replay.Tests.CaptureDecodeControllerTests.Prepared_and_path_requests_share_latest_wins_generation_and_publication()",
-      "project": "Nvt.Replay.Tests",
-      "symbol": "Wait"
-    },
-    {
-      "syntaxHash": "f1da9df6f7f99e190da73ca6f42c0a05179db4ab2d7a383c1df6dc3871ef2ffb",
-      "owner": "NFU",
-      "path": "tests/Nvt.Replay.Tests/CaptureDecodeControllerTests.cs",
-      "rule": "blockingWait",
-      "count": 1,
-      "member": "Nvt.Replay.Tests.CaptureDecodeControllerTests.Prepared_capture_cancellation_and_failure_keep_the_last_successful_result()",
-      "project": "Nvt.Replay.Tests",
-      "symbol": "Wait"
     },
     {
       "syntaxHash": "04bc6c0e36690cb87617f54cad55ef16a636c053e7e9f3c444f72a7a7ec8962b",
@@ -869,16 +789,6 @@
     },
     {
       "syntaxHash": "244c41f735b11730eb421d5ab8c83300c87f77ec9570e9cee494d24c0862fc38",
-      "owner": "NFU",
-      "path": "tests/Nvt.Replay.Tests/ReplayOutputWorkspaceTests.cs",
-      "rule": "blockingWait",
-      "count": 1,
-      "member": "Nvt.Replay.Tests.ReplayOutputWorkspaceTests.Plan_service_is_non_blocking_single_flight_and_reuses_sampling_for_resolution_changes()",
-      "project": "Nvt.Replay.Tests",
-      "symbol": "Wait"
-    },
-    {
-      "syntaxHash": "f4dc9fca6701e61bf296ec53a37ae511a25d410159f11acbf824f875c2c44bdb",
       "owner": "NFU",
       "path": "tests/Nvt.Replay.Tests/ReplayOutputWorkspaceTests.cs",
       "rule": "blockingWait",

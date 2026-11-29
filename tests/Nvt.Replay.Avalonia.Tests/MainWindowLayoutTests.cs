@@ -1980,7 +1980,7 @@ public sealed class MainWindowLayoutTests : IDisposable
             await WaitUntilAsync(() => window.OutputPreviewPlanIdentity is not null);
 
             var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            var handle = window.StartOutputExportJob(async Task<ReplayExportResult> (cancellationToken, progress) =>
+            var handle = window.StartOutputExportJob(async (cancellationToken, progress) =>
             {
                 progress.Report(new ReplayExportProgress(12, 100, "Encoding MP4"));
                 started.SetResult();
@@ -1993,7 +1993,7 @@ public sealed class MainWindowLayoutTests : IDisposable
                     TimeSpan.FromSeconds(1),
                     null);
             });
-            await started.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            await started.Task;
             await WaitUntilAsync(() => Required<TextBlock>(window, "OutputExportStatusText").Text == "Encoding MP4");
 
             Assert.True(Required<Border>(window, "OutputExportActivityPanel").IsVisible);
@@ -2107,7 +2107,7 @@ public sealed class MainWindowLayoutTests : IDisposable
     public async Task Slow_output_planning_is_single_flight_and_does_not_block_tab_navigation()
     {
         var window = ShowWindow();
-        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var entered = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
         try
         {
@@ -2115,8 +2115,7 @@ public sealed class MainWindowLayoutTests : IDisposable
             await window.ApplyStartupDecodeAsync("0x83", palmProfile: null);
             var planner = new ReplayOutputPlanService((replay, settings, cancellationToken, progress) =>
             {
-                entered.TrySetResult();
-                // Keep the synchronous builder on its worker while the UI navigates.
+                entered.Set();
                 release.Wait(cancellationToken);
                 return ReplayFramePlan.BuildSnapshot(
                     replay,
@@ -2127,7 +2126,8 @@ public sealed class MainWindowLayoutTests : IDisposable
             window.ReplaceOutputPlanServiceForTesting(planner);
             var tabs = Required<TabControl>(window, "WorkspaceTabs");
             tabs.SelectedItem = Required<TabItem>(window, "AnalysisTab");
-            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            await WaitUntilAsync(() => entered.IsSet);
+
             tabs.SelectedItem = Required<TabItem>(window, "PaintTab");
             Dispatcher.UIThread.RunJobs();
 
@@ -2145,7 +2145,7 @@ public sealed class MainWindowLayoutTests : IDisposable
     public async Task Output_report_is_single_flight_across_preview_heatmap_package_and_caller_cancellation()
     {
         var window = ShowWindow();
-        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var entered = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
         try
         {
@@ -2153,8 +2153,7 @@ public sealed class MainWindowLayoutTests : IDisposable
             await window.ApplyStartupDecodeAsync("0x83", palmProfile: null);
             var reports = new OutputReportService((inputs, cancellationToken) =>
             {
-                entered.TrySetResult();
-                // Keep the synchronous builder in flight while callers join or cancel.
+                entered.Set();
                 release.Wait(cancellationToken);
                 return inputs.Build(cancellationToken);
             });
@@ -2162,7 +2161,8 @@ public sealed class MainWindowLayoutTests : IDisposable
             var tabs = Required<TabControl>(window, "WorkspaceTabs");
             var outputTab = Required<TabItem>(window, "AnalysisTab");
             tabs.SelectedItem = outputTab;
-            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            await WaitUntilAsync(() => entered.IsSet);
+
             using var cancelledWaiter = new CancellationTokenSource();
             var cancelled = window.GetCurrentOutputReportForTestingAsync(cancelledWaiter.Token);
             var surviving = window.GetCurrentOutputReportForTestingAsync();
@@ -2289,7 +2289,7 @@ public sealed class MainWindowLayoutTests : IDisposable
     public async Task Superseded_capture_cannot_publish_a_late_output_report()
     {
         var window = ShowWindow();
-        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var entered = new ManualResetEventSlim();
         using var release = new ManualResetEventSlim();
         using var cancellationObserved = new ManualResetEventSlim();
         try
@@ -2299,14 +2299,14 @@ public sealed class MainWindowLayoutTests : IDisposable
             var reports = new OutputReportService((inputs, cancellationToken) =>
             {
                 using var registration = cancellationToken.Register(cancellationObserved.Set);
-                entered.TrySetResult();
-                // Ignore cancellation here so the old worker returns after capture replacement.
+                entered.Set();
                 release.Wait();
                 return inputs.Build(CancellationToken.None);
             });
             window.ReplaceOutputReportServiceForTesting(reports);
             Required<TabControl>(window, "WorkspaceTabs").SelectedItem = Required<TabItem>(window, "AnalysisTab");
-            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+            await WaitUntilAsync(() => entered.IsSet);
+
             var replacement = Path.Combine(AppContext.BaseDirectory, "fixtures", "desay97-full-reread.nds.txt");
             await window.OpenCaptureAsync(replacement);
             Assert.True(cancellationObserved.IsSet);
@@ -3396,7 +3396,7 @@ public sealed class MainWindowLayoutTests : IDisposable
             var hashRequested = false;
 
             await window.AttachSelectedMarkerEvidenceAsync(
-                async Task<string?> () =>
+                async () =>
                 {
                     await window.OpenCaptureAsync(fixture);
                     await window.ApplyStartupDecodeAsync("0x83", palmProfile: null);
@@ -3435,7 +3435,7 @@ public sealed class MainWindowLayoutTests : IDisposable
 
             await window.LoadReviewSidecarAsync(
                 () => Task.FromResult<string?>("ignored.nvtreplay.json"),
-                async Task<ReplaySidecarOpenResult> (_, _, _) =>
+                async (_, _, _) =>
                 {
                     await window.OpenCaptureAsync(fixture);
                     await window.ApplyStartupDecodeAsync("0x83", palmProfile: null);
