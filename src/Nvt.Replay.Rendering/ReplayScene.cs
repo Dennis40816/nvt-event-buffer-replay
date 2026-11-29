@@ -372,7 +372,7 @@ public sealed class ReplayTrailHistory
     }
 
     private static void AddTrail(
-        ICollection<ReplayContactTrail> result,
+        List<ReplayContactTrail> result,
         Gesture gesture,
         int logicalIndex,
         int minimumLogicalIndex,

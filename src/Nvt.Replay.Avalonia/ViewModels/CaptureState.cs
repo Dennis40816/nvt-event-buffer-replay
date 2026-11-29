@@ -2,8 +2,6 @@
 using System.Collections.ObjectModel;
 using Nvt.Replay.Analysis;
 using Nvt.Replay.Core;
-using Nvt.Replay.Rendering;
-using Nvt.Replay.Sources;
 
 namespace Nvt.Replay.Avalonia.ViewModels;
 

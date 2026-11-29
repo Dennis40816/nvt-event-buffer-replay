@@ -748,7 +748,7 @@ public sealed class ReplayPaintSurface : Control
 
     private Color ContactColor(byte id) => Palette.ContactColors[(Math.Max(1, (int)id) - 1) % Palette.ContactColors.Count];
 
-    private static IBrush Brush(string value) => new SolidColorBrush(Color.Parse(value));
+    private static SolidColorBrush Brush(string value) => new SolidColorBrush(Color.Parse(value));
 
     private sealed record ContactLabelData(
         ReplayContact Contact,

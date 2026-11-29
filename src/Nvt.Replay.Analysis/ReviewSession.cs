@@ -283,7 +283,7 @@ public sealed class ReviewSession
     public ReviewEventGroup Find(string groupId) =>
         Groups.Single(group => group.Id.Equals(groupId, StringComparison.Ordinal));
 
-    private IReadOnlyList<ReviewEventGroup> BuildGroups(ReviewQueueFilter filter)
+    private ReviewEventGroup[] BuildGroups(ReviewQueueFilter filter)
     {
         return BuildOccurrences()
             .GroupBy(item => CorrelationKey(item.Diagnostic), StringComparer.Ordinal)

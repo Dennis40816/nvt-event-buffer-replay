@@ -58,10 +58,10 @@ public partial class App : Application
             await window.ApplyStartupDecodeAsync(version, palmProfile, registerProfile);
     }
 
-    private static string? GetOption(IReadOnlyList<string>? args, string name)
+    private static string? GetOption(string[]? args, string name)
     {
         if (args is null) return null;
-        for (var index = 0; index < args.Count - 1; index++)
+        for (var index = 0; index < args.Length - 1; index++)
             if (args[index].Equals(name, StringComparison.OrdinalIgnoreCase))
                 return args[index + 1];
         return null;

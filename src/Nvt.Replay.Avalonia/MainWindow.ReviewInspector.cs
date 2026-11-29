@@ -850,7 +850,7 @@ public partial class MainWindow : Window
         textBlock.Classes.Set("healthTextNormal", !alarm || !known);
     }
 
-    private static IReadOnlyList<InspectorDetailRow> BuildTransportRows(SourceRecord record)
+    private static List<InspectorDetailRow> BuildTransportRows(SourceRecord record)
     {
         var isNds = record.SourceFields?.GetValueOrDefault("adapter") == NdsCommunicationLogAdapter.AdapterId;
         var isNdsEventBufferRead =

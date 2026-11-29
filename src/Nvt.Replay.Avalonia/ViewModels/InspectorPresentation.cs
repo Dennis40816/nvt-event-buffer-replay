@@ -216,7 +216,7 @@ public static class InspectorPresentationBuilder
             active.Count(contact => contact.Type == TouchType.Reserved));
     }
 
-    private static IReadOnlyList<InspectorDetailRow> FormatProtocolRows(CommonEventBufferFrame frame)
+    private static List<InspectorDetailRow> FormatProtocolRows(CommonEventBufferFrame frame)
     {
         var rows = new List<InspectorDetailRow>
         {

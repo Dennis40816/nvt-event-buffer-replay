@@ -298,15 +298,15 @@ public static class ReplayFrameRenderer
         PixelRect viewport,
         PixelRect labelBounds,
         ReplayScene scene,
-        IReadOnlyList<ReplayContact> contacts,
+        ReplayContact[] contacts,
         ReplayVisualPalette palette,
         double chromeScale)
     {
         var textScale = TextScale(canvas.Height);
         var pointRadius = Math.Max(20, (int)Math.Round(23 * chromeScale));
-        var labelData = new RasterLabelData[contacts.Count];
-        var requests = new ReplayLabelRequest[contacts.Count];
-        for (var index = 0; index < contacts.Count; index++)
+        var labelData = new RasterLabelData[contacts.Length];
+        var requests = new ReplayLabelRequest[contacts.Length];
+        for (var index = 0; index < contacts.Length; index++)
         {
             var contact = contacts[index];
             var center = Project(viewport, scene, contact.X, contact.Y);
@@ -323,7 +323,7 @@ public static class ReplayFrameRenderer
             var iconReserve = 21 * textScale;
             var padding = 14 * textScale;
             var lineGap = Math.Max(1, textScale);
-            var width = Math.Max(canvas.TextWidth(header, textScale) + (17 * textScale), canvas.TextWidth(coordinates, textScale)) + padding;
+            var width = Math.Max(RasterCanvas.TextWidth(header, textScale) + (17 * textScale), RasterCanvas.TextWidth(coordinates, textScale)) + padding;
             var height = (canvas.TextHeight(textScale) * 2) + lineGap + (8 * textScale);
             labelData[index] = new RasterLabelData(contact, center, header, coordinates, iconReserve, lineGap, width, height);
             requests[index] = new ReplayLabelRequest(contact.Id, center.X, center.Y, width, height);
@@ -397,7 +397,7 @@ public static class ReplayFrameRenderer
         {
             var summary = ContactSummary(active);
             var height = Math.Max(28, canvas.TextHeight(textScale) + 14);
-            var width = canvas.TextWidth(summary, textScale) + 38;
+            var width = RasterCanvas.TextWidth(summary, textScale) + 38;
             var rectangle = PositionLegend(viewport, new PixelSize(width, height), settings.LegendPosition, 12);
             canvas.FillRoundedRectangle(rectangle, height / 2, palette.LabelSurface);
             canvas.RoundedRectangle(rectangle, height / 2, palette.Axis, 1);
@@ -408,7 +408,7 @@ public static class ReplayFrameRenderer
 
         var headerHeight = Math.Max(25, canvas.TextHeight(textScale) + 12);
         var rowHeight = Math.Max(22, canvas.TextHeight(textScale) + 10);
-        var widthFull = Math.Max(142, canvas.TextWidth("#10  GLOVE", textScale) + 34);
+        var widthFull = Math.Max(142, RasterCanvas.TextWidth("#10  GLOVE", textScale) + 34);
         var bounds = PositionLegend(
             viewport,
             new PixelSize(widthFull, headerHeight + (entries.Length * rowHeight) + 6),
@@ -441,12 +441,12 @@ public static class ReplayFrameRenderer
             size.Height);
     }
 
-    private static string ContactSummary(IReadOnlyCollection<ReplayContact> active)
+    private static string ContactSummary(ReplayContact[] active)
     {
         var finger = active.Count(contact => contact.Type == TouchType.Finger);
         var glove = active.Count(contact => contact.Type == TouchType.Glove);
         var palm = active.Count(contact => contact.Type == TouchType.Palm);
-        var other = active.Count - finger - glove - palm;
+        var other = active.Length - finger - glove - palm;
         var parts = new List<string>(4);
         AddCount(parts, finger, "FINGER");
         AddCount(parts, glove, "GLOVE");
@@ -455,7 +455,7 @@ public static class ReplayFrameRenderer
         return parts.Count == 0 ? "0 CONTACTS" : string.Join("  ", parts);
     }
 
-    private static void AddCount(ICollection<string> parts, int count, string label)
+    private static void AddCount(List<string> parts, int count, string label)
     {
         if (count > 0) parts.Add($"{count} {label}{(count == 1 ? string.Empty : "S")}");
     }
@@ -548,7 +548,7 @@ public static class ReplayFrameRenderer
         public int Width { get; }
         public int Height { get; }
 
-        public int TextWidth(string value, int scale)
+        public static int TextWidth(string value, int scale)
         {
             using var font = CreateFont(scale);
             using var paint = CreatePaint(default, SKPaintStyle.Fill);

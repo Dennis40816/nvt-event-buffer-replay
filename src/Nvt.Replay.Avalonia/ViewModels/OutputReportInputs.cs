@@ -80,7 +80,7 @@ internal sealed record OutputReportInputs(
         return source with { Details = details };
     }
 
-    private static IReadOnlyDictionary<string, int> BuildLogicalIndex(
+    private static Dictionary<string, int> BuildLogicalIndex(
         IReadOnlyList<ITouchReplaySnapshot> frames)
     {
         var result = new Dictionary<string, int>(StringComparer.Ordinal);

@@ -72,7 +72,7 @@ public sealed class NvtRegisterActivityMonitor
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
     };
 
-    private static string Message(string name, IReadOnlyList<byte> raw) => name switch
+    private static string Message(string name, byte[] raw) => name switch
     {
         "fw_state" => $"FW State read: 0x{raw[0]:X2}{(raw[0] == 0xA3 ? " (Normal Run)" : string.Empty)}.",
         "frame_counter" => $"Frame counter sample read: {Raw(raw)}.",
@@ -81,7 +81,7 @@ public sealed class NvtRegisterActivityMonitor
         _ => throw new ArgumentOutOfRangeException(nameof(name)),
     };
 
-    private static string Meaning(string name, IReadOnlyList<byte> raw) =>
+    private static string Meaning(string name, byte[] raw) =>
         name == "fw_state" && raw[0] == 0xA3 ? "normal_run" : "raw_only";
 
     private static string Raw(IReadOnlyList<byte> raw) =>

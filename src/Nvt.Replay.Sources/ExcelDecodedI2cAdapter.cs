@@ -130,7 +130,7 @@ public sealed class ExcelDecodedI2cAdapter : ISourceAdapter
         return null;
     }
 
-    private static IReadOnlyList<string> ReadSharedStrings(ZipArchive archive)
+    private static string[] ReadSharedStrings(ZipArchive archive)
     {
         var entry = archive.GetEntry("xl/sharedStrings.xml");
         if (entry is null) return [];

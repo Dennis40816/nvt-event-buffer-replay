@@ -1,5 +1,4 @@
 using Nvt.Replay.Analysis;
-using Nvt.Replay.Core;
 
 namespace Nvt.Replay.Rendering;
 

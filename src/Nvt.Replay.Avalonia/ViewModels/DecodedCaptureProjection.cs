@@ -1,7 +1,6 @@
 // Copyright (c) 2026 Dennis Liu. All rights reserved.
 using System.Collections.ObjectModel;
 using Nvt.Replay.Analysis;
-using Nvt.Replay.Core;
 using Nvt.Replay.Rendering;
 
 namespace Nvt.Replay.Avalonia.ViewModels;

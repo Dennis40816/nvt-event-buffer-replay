@@ -91,11 +91,11 @@ public sealed class ReplayFramePlanSnapshot : IReadOnlyList<ReplayFramePlanEntry
 
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => entries.GetEnumerator();
 
-    private static int FindCumulativeEntry(IReadOnlyList<long> cumulativeEnds, long outputFrameIndex)
+    private static int FindCumulativeEntry(long[] cumulativeEnds, long outputFrameIndex)
     {
         var target = checked(outputFrameIndex + 1);
         var low = 0;
-        var high = cumulativeEnds.Count - 1;
+        var high = cumulativeEnds.Length - 1;
         while (low < high)
         {
             var middle = low + ((high - low) / 2);
@@ -383,11 +383,11 @@ public static class ReplayFramePlan
         return low;
     }
 
-    private static int FindCumulativeEntry(IReadOnlyList<long> cumulativeEnds, long outputFrameIndex)
+    private static int FindCumulativeEntry(long[] cumulativeEnds, long outputFrameIndex)
     {
         var target = checked(outputFrameIndex + 1);
         var low = 0;
-        var high = cumulativeEnds.Count - 1;
+        var high = cumulativeEnds.Length - 1;
         while (low < high)
         {
             var middle = low + ((high - low) / 2);

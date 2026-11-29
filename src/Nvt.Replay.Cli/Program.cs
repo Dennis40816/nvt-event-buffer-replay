@@ -3,7 +3,6 @@ using System.Text.Json.Serialization;
 using System.Runtime.CompilerServices;
 using Nvt.Replay.Analysis;
 using Nvt.Replay.Core;
-using Nvt.Replay.Formats;
 using Nvt.Replay.Formats.Common;
 using Nvt.Replay.Formats.Desay97;
 using Nvt.Replay.Rendering;

@@ -567,7 +567,7 @@ public sealed class ReviewInspectorWorkspace
         SelectedMarkerId = occurrence.Diagnostic.Details?.GetValueOrDefault("marker_id");
     }
 
-    private IReadOnlyDictionary<string, int> BuildLogicalIndex()
+    private Dictionary<string, int> BuildLogicalIndex()
     {
         var result = new Dictionary<string, int>(StringComparer.Ordinal);
         for (var logicalIndex = 0; logicalIndex < frames.Count; logicalIndex++)
@@ -677,8 +677,8 @@ public sealed class ReviewInspectorWorkspace
         }
     }
 
-    private static bool MarkerSequencesEqual(IReadOnlyList<ReplayMarker> left, IReadOnlyList<ReplayMarker> right) =>
-        left.Count == right.Count && left.Zip(right).All(pair => MarkerEquals(pair.First, pair.Second));
+    private static bool MarkerSequencesEqual(List<ReplayMarker> left, ReplayMarker[] right) =>
+        left.Count == right.Length && left.Zip(right).All(pair => MarkerEquals(pair.First, pair.Second));
 
     private static bool MarkerEquals(ReplayMarker left, ReplayMarker right) =>
         left.Id.Equals(right.Id, StringComparison.Ordinal) &&

@@ -286,7 +286,7 @@ public sealed class AnalysisHeatmapSurface : Control
             DrawText(context, MinimumCount.ToString("N0", CultureInfo.InvariantCulture), new Point(bar.Right + 8, bar.Bottom - 8), 11, FontWeight.Medium);
     }
 
-    private void DrawCountLabel(DrawingContext context, int count, Point center, double colorRatio)
+    private static void DrawCountLabel(DrawingContext context, int count, Point center, double colorRatio)
     {
         var text = new FormattedText(
             count.ToString("N0", CultureInfo.InvariantCulture),
