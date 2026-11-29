@@ -177,11 +177,11 @@ public sealed class ReplayOutputWorkspaceTests
             FrameRate = 30,
             Range = new AnalysisRange(0, 119),
         };
-        using var plannerStarted = new ManualResetEventSlim();
+        var plannerStarted = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var releasePlanner = new ManualResetEventSlim();
         using var service = new ReplayOutputPlanService((candidate, requested, cancellationToken, progress) =>
         {
-            plannerStarted.Set();
+            plannerStarted.TrySetResult();
             releasePlanner.Wait(cancellationToken);
             return ReplayFramePlan.BuildSnapshot(
                 candidate,
@@ -191,7 +191,7 @@ public sealed class ReplayOutputWorkspaceTests
         });
 
         var first = service.GetPreviewAsync(replay, "capture/config", settings);
-        Assert.True(plannerStarted.Wait(TimeSpan.FromSeconds(5)));
+        await plannerStarted.Task.WaitAsync(TimeSpan.FromSeconds(5));
         Assert.False(first.IsCompleted);
         var resized = service.GetPreviewAsync(
             replay,

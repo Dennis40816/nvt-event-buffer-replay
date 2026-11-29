@@ -1605,7 +1605,7 @@ public sealed class MainWindowLayoutTests : IDisposable
     public async Task Cancelling_a_new_decode_keeps_the_previous_replay_markers_and_ignores_late_progress()
     {
         var window = ShowWindow();
-        using var entered = new ManualResetEventSlim(false);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var release = new ManualResetEventSlim(false);
         try
         {
@@ -1618,12 +1618,12 @@ public sealed class MainWindowLayoutTests : IDisposable
 
             window.CaptureDecodeProgressObserver = progress =>
             {
-                if (progress.Phase != CaptureDecodePhase.SelectingFormat || entered.IsSet) return;
-                entered.Set();
+                if (progress.Phase != CaptureDecodePhase.SelectingFormat || !entered.TrySetResult()) return;
+                // Hold this worker callback so its progress post follows cancellation.
                 release.Wait(cancellationToken);
             };
             var cancelledDecode = window.ApplyStartupDecodeAsync("0x84", palmProfile: null);
-            Assert.True(entered.Wait(TimeSpan.FromSeconds(10), cancellationToken));
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken);
             Required<Button>(window, "CancelButton").RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
             release.Set();
             await cancelledDecode;
@@ -1647,7 +1647,7 @@ public sealed class MainWindowLayoutTests : IDisposable
     public async Task Closing_the_window_cancels_an_inflight_decode_without_late_UI_updates()
     {
         var window = ShowWindow();
-        using var entered = new ManualResetEventSlim(false);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var release = new ManualResetEventSlim(false);
         var closed = false;
         try
@@ -1657,13 +1657,13 @@ public sealed class MainWindowLayoutTests : IDisposable
             await window.OpenCaptureAsync(fixture);
             window.CaptureDecodeProgressObserver = progress =>
             {
-                if (progress.Phase != CaptureDecodePhase.SelectingFormat || entered.IsSet) return;
-                entered.Set();
+                if (progress.Phase != CaptureDecodePhase.SelectingFormat || !entered.TrySetResult()) return;
+                // Hold this worker callback so its progress post follows window closure.
                 release.Wait(cancellationToken);
             };
 
             var inflightDecode = window.ApplyStartupDecodeAsync("0x83", palmProfile: null);
-            Assert.True(entered.Wait(TimeSpan.FromSeconds(10), cancellationToken));
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken);
             var statusAtClose = Required<TextBlock>(window, "SessionStatusText").Text;
             window.Close();
             closed = true;
@@ -1685,7 +1685,7 @@ public sealed class MainWindowLayoutTests : IDisposable
     public async Task Opening_another_capture_supersedes_an_inflight_decode_without_a_stale_commit()
     {
         var window = ShowWindow();
-        using var entered = new ManualResetEventSlim(false);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var release = new ManualResetEventSlim(false);
         try
         {
@@ -1695,13 +1695,13 @@ public sealed class MainWindowLayoutTests : IDisposable
             await window.OpenCaptureAsync(firstFixture);
             window.CaptureDecodeProgressObserver = progress =>
             {
-                if (progress.Phase != CaptureDecodePhase.SelectingFormat || entered.IsSet) return;
-                entered.Set();
+                if (progress.Phase != CaptureDecodePhase.SelectingFormat || !entered.TrySetResult()) return;
+                // Hold this worker callback so its progress post follows capture replacement.
                 release.Wait(cancellationToken);
             };
 
             var staleDecode = window.ApplyStartupDecodeAsync("0x83", palmProfile: null);
-            Assert.True(entered.Wait(TimeSpan.FromSeconds(10), cancellationToken));
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken);
             await window.OpenCaptureAsync(secondFixture);
             release.Set();
             await staleDecode;
@@ -1724,7 +1724,7 @@ public sealed class MainWindowLayoutTests : IDisposable
     public async Task A_stale_cancelled_load_cannot_overwrite_the_newer_capture_or_busy_state()
     {
         var window = ShowWindow();
-        using var entered = new ManualResetEventSlim(false);
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var release = new ManualResetEventSlim(false);
         try
         {
@@ -1733,13 +1733,13 @@ public sealed class MainWindowLayoutTests : IDisposable
             var secondFixture = Path.Combine(AppContext.BaseDirectory, "fixtures", "desay97-full-reread.nds.txt");
             window.CaptureLoadProgressObserver = progress =>
             {
-                if (progress.Phase != "Probing source" || entered.IsSet) return;
-                entered.Set();
+                if (progress.Phase != "Probing source" || !entered.TrySetResult()) return;
+                // Hold this worker callback so its progress post follows capture replacement.
                 release.Wait(cancellationToken);
             };
 
             var staleLoad = window.OpenCaptureAsync(firstFixture);
-            Assert.True(entered.Wait(TimeSpan.FromSeconds(10), cancellationToken));
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken);
             await window.OpenCaptureAsync(secondFixture);
             release.Set();
             await staleLoad;
@@ -1980,7 +1980,7 @@ public sealed class MainWindowLayoutTests : IDisposable
             await WaitUntilAsync(() => window.OutputPreviewPlanIdentity is not null);
 
             var started = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-            var handle = window.StartOutputExportJob(async (cancellationToken, progress) =>
+            var handle = window.StartOutputExportJob(async Task<ReplayExportResult> (cancellationToken, progress) =>
             {
                 progress.Report(new ReplayExportProgress(12, 100, "Encoding MP4"));
                 started.SetResult();
@@ -1993,7 +1993,7 @@ public sealed class MainWindowLayoutTests : IDisposable
                     TimeSpan.FromSeconds(1),
                     null);
             });
-            await started.Task;
+            await started.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             await WaitUntilAsync(() => Required<TextBlock>(window, "OutputExportStatusText").Text == "Encoding MP4");
 
             Assert.True(Required<Border>(window, "OutputExportActivityPanel").IsVisible);
@@ -2107,7 +2107,7 @@ public sealed class MainWindowLayoutTests : IDisposable
     public async Task Slow_output_planning_is_single_flight_and_does_not_block_tab_navigation()
     {
         var window = ShowWindow();
-        using var entered = new ManualResetEventSlim();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var release = new ManualResetEventSlim();
         try
         {
@@ -2115,7 +2115,8 @@ public sealed class MainWindowLayoutTests : IDisposable
             await window.ApplyStartupDecodeAsync("0x83", palmProfile: null);
             var planner = new ReplayOutputPlanService((replay, settings, cancellationToken, progress) =>
             {
-                entered.Set();
+                entered.TrySetResult();
+                // Keep the synchronous builder on its worker while the UI navigates.
                 release.Wait(cancellationToken);
                 return ReplayFramePlan.BuildSnapshot(
                     replay,
@@ -2126,8 +2127,7 @@ public sealed class MainWindowLayoutTests : IDisposable
             window.ReplaceOutputPlanServiceForTesting(planner);
             var tabs = Required<TabControl>(window, "WorkspaceTabs");
             tabs.SelectedItem = Required<TabItem>(window, "AnalysisTab");
-            await WaitUntilAsync(() => entered.IsSet);
-
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             tabs.SelectedItem = Required<TabItem>(window, "PaintTab");
             Dispatcher.UIThread.RunJobs();
 
@@ -2145,7 +2145,7 @@ public sealed class MainWindowLayoutTests : IDisposable
     public async Task Output_report_is_single_flight_across_preview_heatmap_package_and_caller_cancellation()
     {
         var window = ShowWindow();
-        using var entered = new ManualResetEventSlim();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var release = new ManualResetEventSlim();
         try
         {
@@ -2153,7 +2153,8 @@ public sealed class MainWindowLayoutTests : IDisposable
             await window.ApplyStartupDecodeAsync("0x83", palmProfile: null);
             var reports = new OutputReportService((inputs, cancellationToken) =>
             {
-                entered.Set();
+                entered.TrySetResult();
+                // Keep the synchronous builder in flight while callers join or cancel.
                 release.Wait(cancellationToken);
                 return inputs.Build(cancellationToken);
             });
@@ -2161,8 +2162,7 @@ public sealed class MainWindowLayoutTests : IDisposable
             var tabs = Required<TabControl>(window, "WorkspaceTabs");
             var outputTab = Required<TabItem>(window, "AnalysisTab");
             tabs.SelectedItem = outputTab;
-            await WaitUntilAsync(() => entered.IsSet);
-
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             using var cancelledWaiter = new CancellationTokenSource();
             var cancelled = window.GetCurrentOutputReportForTestingAsync(cancelledWaiter.Token);
             var surviving = window.GetCurrentOutputReportForTestingAsync();
@@ -2289,7 +2289,7 @@ public sealed class MainWindowLayoutTests : IDisposable
     public async Task Superseded_capture_cannot_publish_a_late_output_report()
     {
         var window = ShowWindow();
-        using var entered = new ManualResetEventSlim();
+        var entered = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         using var release = new ManualResetEventSlim();
         using var cancellationObserved = new ManualResetEventSlim();
         try
@@ -2299,14 +2299,14 @@ public sealed class MainWindowLayoutTests : IDisposable
             var reports = new OutputReportService((inputs, cancellationToken) =>
             {
                 using var registration = cancellationToken.Register(cancellationObserved.Set);
-                entered.Set();
+                entered.TrySetResult();
+                // Ignore cancellation here so the old worker returns after capture replacement.
                 release.Wait();
                 return inputs.Build(CancellationToken.None);
             });
             window.ReplaceOutputReportServiceForTesting(reports);
             Required<TabControl>(window, "WorkspaceTabs").SelectedItem = Required<TabItem>(window, "AnalysisTab");
-            await WaitUntilAsync(() => entered.IsSet);
-
+            await entered.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
             var replacement = Path.Combine(AppContext.BaseDirectory, "fixtures", "desay97-full-reread.nds.txt");
             await window.OpenCaptureAsync(replacement);
             Assert.True(cancellationObserved.IsSet);
@@ -3396,7 +3396,7 @@ public sealed class MainWindowLayoutTests : IDisposable
             var hashRequested = false;
 
             await window.AttachSelectedMarkerEvidenceAsync(
-                async () =>
+                async Task<string?> () =>
                 {
                     await window.OpenCaptureAsync(fixture);
                     await window.ApplyStartupDecodeAsync("0x83", palmProfile: null);
@@ -3435,7 +3435,7 @@ public sealed class MainWindowLayoutTests : IDisposable
 
             await window.LoadReviewSidecarAsync(
                 () => Task.FromResult<string?>("ignored.nvtreplay.json"),
-                async (_, _, _) =>
+                async Task<ReplaySidecarOpenResult> (_, _, _) =>
                 {
                     await window.OpenCaptureAsync(fixture);
                     await window.ApplyStartupDecodeAsync("0x83", palmProfile: null);

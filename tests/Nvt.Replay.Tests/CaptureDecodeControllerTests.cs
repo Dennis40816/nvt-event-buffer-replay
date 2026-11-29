@@ -15,11 +15,10 @@ public sealed class CaptureDecodeControllerTests
         var request = CommonRequest();
 
         var first = controller.RunAsync(request, blockingProgress, testCancellation);
-        Assert.True(blockingProgress.Entered.Wait(TimeSpan.FromSeconds(10), testCancellation));
-
         CaptureDecodeResult second;
         try
         {
+            await blockingProgress.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10), testCancellation);
             second = await controller.RunAsync(request, cancellationToken: testCancellation);
         }
         finally
@@ -44,9 +43,15 @@ public sealed class CaptureDecodeControllerTests
         using (var blockingProgress = new BlockingProgress(testCancellation))
         {
             var cancelled = controller.RunAsync(CommonRequest(), blockingProgress, testCancellation);
-            Assert.True(blockingProgress.Entered.Wait(TimeSpan.FromSeconds(10), testCancellation));
-            Assert.True(controller.CancelCurrent());
-            blockingProgress.Release.Set();
+            try
+            {
+                await blockingProgress.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10), testCancellation);
+                Assert.True(controller.CancelCurrent());
+            }
+            finally
+            {
+                blockingProgress.Release.Set();
+            }
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelled);
         }
         Assert.Same(baseline, controller.LastSuccessfulResult);
@@ -217,11 +222,10 @@ public sealed class CaptureDecodeControllerTests
             CaptureDecodePhase.Ready);
 
         var pathRequest = controller.RunAsync(CommonRequest(), blockingProgress, cancellationToken);
-        Assert.True(blockingProgress.Entered.Wait(TimeSpan.FromSeconds(10), cancellationToken));
-
         CaptureDecodeResult prepared;
         try
         {
+            await blockingProgress.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken);
             prepared = await controller.RunAsync(
                 new PreparedCaptureDecodeRequest(capture, new FormatDecodeRequest("0x83")),
                 cancellationToken: cancellationToken);
@@ -258,9 +262,15 @@ public sealed class CaptureDecodeControllerTests
                 new PreparedCaptureDecodeRequest(capture, new FormatDecodeRequest("0x83")),
                 blockingProgress,
                 cancellationToken);
-            Assert.True(blockingProgress.Entered.Wait(TimeSpan.FromSeconds(10), cancellationToken));
-            Assert.True(controller.CancelCurrent());
-            blockingProgress.Release.Set();
+            try
+            {
+                await blockingProgress.Entered.Task.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken);
+                Assert.True(controller.CancelCurrent());
+            }
+            finally
+            {
+                blockingProgress.Release.Set();
+            }
             await Assert.ThrowsAnyAsync<OperationCanceledException>(() => cancelled);
         }
         Assert.Same(baseline, controller.LastSuccessfulResult);
@@ -290,19 +300,18 @@ public sealed class CaptureDecodeControllerTests
         CaptureDecodePhase blockingPhase = CaptureDecodePhase.ProbingSource)
         : IProgress<CaptureDecodeProgress>, IDisposable
     {
-        public ManualResetEventSlim Entered { get; } = new(false);
+        public TaskCompletionSource Entered { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
         public ManualResetEventSlim Release { get; } = new(false);
 
         public void Report(CaptureDecodeProgress value)
         {
             if (value.Phase != blockingPhase) return;
-            Entered.Set();
+            Entered.TrySetResult();
             Release.Wait(cancellationToken);
         }
 
         public void Dispose()
         {
-            Entered.Dispose();
             Release.Dispose();
         }
     }
