@@ -718,16 +718,6 @@
       "symbol": "Result"
     },
     {
-      "syntaxHash": "aafc221f49b6f95b7325bb257c5be32c46ed94987730bad9e0eae4e5162a1e8e",
-      "owner": "NFU",
-      "path": "tests/Nvt.Replay.Tests/ExportJobServiceTests.cs",
-      "rule": "blockingWait",
-      "count": 1,
-      "member": "Nvt.Replay.Tests.ExportJobServiceTests.Cancellation_callbacks_can_read_service_state_without_running_under_the_service_lock()",
-      "project": "Nvt.Replay.Tests",
-      "symbol": "GetResult"
-    },
-    {
       "syntaxHash": "0deba5b9683c25c1ef2e74a15ca7392c4247a7aa6f91ec3d01edefcc7f6fb4f7",
       "owner": "NFU",
       "path": "tests/Nvt.Replay.Tests/NdsCaptureSessionTests.cs",
@@ -6924,16 +6914,6 @@
       "rule": "RS0030",
       "count": 1,
       "member": "Nvt.Replay.Tests.ExportJobServiceTests.Cancel_is_idempotent_and_waits_for_a_cooperative_job_to_finish()",
-      "project": "Nvt.Replay.Tests",
-      "symbol": "M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken)"
-    },
-    {
-      "syntaxHash": "fa64b74f4793b88c543ceb28c1f4ac0de33c9a0ccd41c34faf3049fc317e0995",
-      "owner": "NFU",
-      "path": "tests/Nvt.Replay.Tests/ExportJobServiceTests.cs",
-      "rule": "RS0030",
-      "count": 1,
-      "member": "Nvt.Replay.Tests.ExportJobServiceTests.Cancellation_callbacks_can_read_service_state_without_running_under_the_service_lock()",
       "project": "Nvt.Replay.Tests",
       "symbol": "M:System.Threading.Tasks.Task.Delay(System.TimeSpan,System.Threading.CancellationToken)"
     },
