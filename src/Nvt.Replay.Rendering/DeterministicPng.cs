@@ -5,7 +5,7 @@ namespace Nvt.Replay.Rendering;
 
 internal static class DeterministicPng
 {
-    private static readonly byte[] Signature = [137, 80, 78, 71, 13, 10, 26, 10];
+    private static readonly byte[] _signature = [137, 80, 78, 71, 13, 10, 26, 10];
 
     public static async Task WriteHeatmapAsync(
         Stream output,
@@ -41,7 +41,7 @@ internal static class DeterministicPng
     public static async Task WriteRgbAsync(Stream output, byte[] rgb, int width, int height, CancellationToken cancellationToken)
     {
         if (rgb.Length != width * height * 3) throw new ArgumentException("RGB data does not match the requested dimensions.", nameof(rgb));
-        await output.WriteAsync(Signature, cancellationToken);
+        await output.WriteAsync(_signature, cancellationToken);
         var header = new byte[13];
         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(0, 4), width);
         BinaryPrimitives.WriteInt32BigEndian(header.AsSpan(4, 4), height);

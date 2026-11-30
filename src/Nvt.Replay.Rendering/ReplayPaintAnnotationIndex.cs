@@ -10,18 +10,18 @@ namespace Nvt.Replay.Rendering;
 /// </summary>
 internal sealed class ReplayPaintAnnotationIndex
 {
-    private static readonly IReadOnlyList<ReplayDiagnostic> NoDiagnostics = Array.Empty<ReplayDiagnostic>();
-    private static readonly IReadOnlyList<string> NoMarkerLabels = Array.Empty<string>();
+    private static readonly IReadOnlyList<ReplayDiagnostic> _noDiagnostics = Array.Empty<ReplayDiagnostic>();
+    private static readonly IReadOnlyList<string> _noMarkerLabels = Array.Empty<string>();
 
-    private readonly IReadOnlyDictionary<string, DiagnosticBucket> diagnosticsBySourceId;
-    private readonly IReadOnlyDictionary<int, IReadOnlyList<string>> markerLabelsByLogicalIndex;
+    private readonly IReadOnlyDictionary<string, DiagnosticBucket> _diagnosticsBySourceId;
+    private readonly IReadOnlyDictionary<int, IReadOnlyList<string>> _markerLabelsByLogicalIndex;
 
     private ReplayPaintAnnotationIndex(
         IReadOnlyDictionary<string, DiagnosticBucket> diagnosticsBySourceId,
         IReadOnlyDictionary<int, IReadOnlyList<string>> markerLabelsByLogicalIndex)
     {
-        this.diagnosticsBySourceId = diagnosticsBySourceId;
-        this.markerLabelsByLogicalIndex = markerLabelsByLogicalIndex;
+        this._diagnosticsBySourceId = diagnosticsBySourceId;
+        this._markerLabelsByLogicalIndex = markerLabelsByLogicalIndex;
     }
 
     public static ReplayPaintAnnotationIndex Create(
@@ -79,7 +79,7 @@ internal sealed class ReplayPaintAnnotationIndex
     {
         ArgumentNullException.ThrowIfNull(snapshot);
         var diagnostics = SelectDiagnostics(snapshot);
-        var markerLabels = markerLabelsByLogicalIndex.GetValueOrDefault(snapshot.LogicalIndex, NoMarkerLabels);
+        var markerLabels = _markerLabelsByLogicalIndex.GetValueOrDefault(snapshot.LogicalIndex, _noMarkerLabels);
         return new ReplayPaintAnnotations(diagnostics, markerLabels);
     }
 
@@ -99,7 +99,7 @@ internal sealed class ReplayPaintAnnotationIndex
         if (!ContainsStableId(physical, primaryId))
             AddBucket(primaryId, ref first, ref additional);
 
-        if (first is null) return NoDiagnostics;
+        if (first is null) return _noDiagnostics;
         if (additional is null) return first.Values;
 
         var total = first.Indexed.Length;
@@ -119,7 +119,7 @@ internal sealed class ReplayPaintAnnotationIndex
         ref DiagnosticBucket? first,
         ref List<DiagnosticBucket>? additional)
     {
-        if (!diagnosticsBySourceId.TryGetValue(stableId, out var bucket)) return;
+        if (!_diagnosticsBySourceId.TryGetValue(stableId, out var bucket)) return;
         if (first is null)
         {
             first = bucket;

@@ -409,7 +409,7 @@ public static class ReplayFramePlan
 /// <summary>Exports a range of a replay as an MP4 video or a PNG sequence with a manifest.</summary>
 public sealed class ReplayRangeExporter
 {
-    private static readonly JsonSerializerOptions JsonOptions = new()
+    private static readonly JsonSerializerOptions _jsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         WriteIndented = true,
@@ -469,7 +469,7 @@ public sealed class ReplayRangeExporter
         {
             warning = $"{exception.Message} Exported an explicitly requested PNG sequence instead.";
             return await ExportPngSequenceAsync(
-                replay, sceneFactory, options, plan, fullOutputPath + ".frames", warning, cancellationToken, progress);
+                sceneFactory, options, plan, fullOutputPath + ".frames", warning, cancellationToken, progress);
         }
 
         var manifestPath = fullOutputPath + ".json";
@@ -502,7 +502,7 @@ public sealed class ReplayRangeExporter
             throw failure;
         warning = $"{failure.Message} Exported an explicitly requested PNG sequence instead.";
         return await ExportPngSequenceAsync(
-            replay, sceneFactory, options, plan, fullOutputPath + ".frames", warning, cancellationToken, progress);
+            sceneFactory, options, plan, fullOutputPath + ".frames", warning, cancellationToken, progress);
     }
 
     private static async Task<ReplayExportResult> EncodeMp4Async(
@@ -701,7 +701,6 @@ public sealed class ReplayRangeExporter
     }
 
     private static async Task<ReplayExportResult> ExportPngSequenceAsync(
-        ITouchReplaySession replay,
         Func<int, ReplayScene> sceneFactory,
         ReplayExportOptions options,
         IReadOnlyList<ReplayFramePlanEntry> plan,
@@ -773,6 +772,6 @@ public sealed class ReplayRangeExporter
     }
 
     private static Task WriteManifestAsync(string path, ReplayVideoManifest manifest, CancellationToken cancellationToken) =>
-        Nvt.Core.IO.AtomicOutput.WriteAsync(path, (stream, token) => JsonSerializer.SerializeAsync(stream, manifest, JsonOptions, token), cancellationToken);
+        Nvt.Core.IO.AtomicOutput.WriteAsync(path, (stream, token) => JsonSerializer.SerializeAsync(stream, manifest, _jsonOptions, token), cancellationToken);
 
 }

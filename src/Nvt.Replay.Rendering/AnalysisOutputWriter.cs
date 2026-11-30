@@ -35,7 +35,7 @@ public sealed record AnalysisOutputResult(
 public sealed class AnalysisOutputWriter
 {
     private const string JournalFileName = "analysis-journal.json";
-    private static readonly JsonSerializerOptions JsonOptions = new()
+    private static readonly JsonSerializerOptions _jsonOptions = new()
     {
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
         WriteIndented = true,
@@ -107,7 +107,7 @@ public sealed class AnalysisOutputWriter
     private static Task WriteJsonAsync<T>(string path, T value, CancellationToken cancellationToken) =>
         Nvt.Core.IO.AtomicOutput.WriteAsync(
             path,
-            (stream, token) => JsonSerializer.SerializeAsync(stream, value, JsonOptions, token),
+            (stream, token) => JsonSerializer.SerializeAsync(stream, value, _jsonOptions, token),
             cancellationToken);
 
     private static Task WriteTextAsync(string path, string value, CancellationToken cancellationToken) =>
@@ -164,7 +164,7 @@ public sealed class AnalysisOutputWriter
                 item.Location.LineNumber.ToString(CultureInfo.InvariantCulture),
                 item.Location.ByteOffset.ToString(CultureInfo.InvariantCulture),
                 string.Join(';', item.EventIds),
-                JsonSerializer.Serialize(item.Details, JsonOptions));
+                JsonSerializer.Serialize(item.Details, _jsonOptions));
         }
         return result.ToString();
     }

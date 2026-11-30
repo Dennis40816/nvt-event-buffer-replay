@@ -531,18 +531,18 @@ public static class ReplayFrameRenderer
 
     private sealed class RasterCanvas : IDisposable
     {
-        private static readonly SKTypeface Typeface =
+        private static readonly SKTypeface _typeface =
             SKTypeface.FromFamilyName("Cascadia Mono", SKFontStyle.Bold) ?? SKTypeface.Default;
-        private readonly SKBitmap bitmap;
-        private readonly SKCanvas canvas;
+        private readonly SKBitmap _bitmap;
+        private readonly SKCanvas _canvas;
 
         public RasterCanvas(int width, int height, ReplayColor background)
         {
             Width = width;
             Height = height;
-            bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Opaque));
-            canvas = new SKCanvas(bitmap);
-            canvas.Clear(ToSkColor(background));
+            _bitmap = new SKBitmap(new SKImageInfo(width, height, SKColorType.Rgba8888, SKAlphaType.Opaque));
+            _canvas = new SKCanvas(_bitmap);
+            _canvas.Clear(ToSkColor(background));
         }
 
         public int Width { get; }
@@ -565,33 +565,33 @@ public static class ReplayFrameRenderer
         public void FillRectangle(int x, int y, int width, int height, ReplayColor color)
         {
             using var paint = CreatePaint(color, SKPaintStyle.Fill);
-            canvas.DrawRect(x, y, width, height, paint);
+            _canvas.DrawRect(x, y, width, height, paint);
         }
 
         public void FillRoundedRectangle(PixelRect rectangle, int radius, ReplayColor color)
         {
             radius = Math.Clamp(radius, 0, Math.Min(rectangle.Width, rectangle.Height) / 2);
             using var paint = CreatePaint(color, SKPaintStyle.Fill);
-            canvas.DrawRoundRect(ToSkRect(rectangle), radius, radius, paint);
+            _canvas.DrawRoundRect(ToSkRect(rectangle), radius, radius, paint);
         }
 
         public void Rectangle(PixelRect rectangle, ReplayColor color, int thickness)
         {
             using var paint = CreatePaint(color, SKPaintStyle.Stroke, thickness);
-            canvas.DrawRect(ToSkRect(rectangle), paint);
+            _canvas.DrawRect(ToSkRect(rectangle), paint);
         }
 
         public void RoundedRectangle(PixelRect rectangle, int radius, ReplayColor color, int thickness)
         {
             using var paint = CreatePaint(color, SKPaintStyle.Stroke, thickness);
-            canvas.DrawRoundRect(ToSkRect(rectangle), radius, radius, paint);
+            _canvas.DrawRoundRect(ToSkRect(rectangle), radius, radius, paint);
         }
 
         public void Line(int x0, int y0, int x1, int y1, ReplayColor color, int thickness = 1)
         {
             using var paint = CreatePaint(color, SKPaintStyle.Stroke, thickness);
             paint.StrokeCap = SKStrokeCap.Round;
-            canvas.DrawLine(x0, y0, x1, y1, paint);
+            _canvas.DrawLine(x0, y0, x1, y1, paint);
         }
 
         public void Polyline(SKPoint[] points, ReplayColor color, int thickness)
@@ -600,7 +600,7 @@ public static class ReplayFrameRenderer
             using var paint = CreatePaint(color, SKPaintStyle.Stroke, thickness);
             paint.StrokeCap = SKStrokeCap.Round;
             paint.StrokeJoin = SKStrokeJoin.Round;
-            canvas.DrawPoints(SKPointMode.Polygon, points, paint);
+            _canvas.DrawPoints(SKPointMode.Polygon, points, paint);
         }
 
         public void Points(SKPoint[] points, ReplayColor color, int diameter)
@@ -608,19 +608,19 @@ public static class ReplayFrameRenderer
             if (points.Length == 0) return;
             using var paint = CreatePaint(color, SKPaintStyle.Stroke, Math.Max(1, diameter));
             paint.StrokeCap = SKStrokeCap.Round;
-            canvas.DrawPoints(SKPointMode.Points, points, paint);
+            _canvas.DrawPoints(SKPointMode.Points, points, paint);
         }
 
         public void FillCircle(int centerX, int centerY, int radius, ReplayColor color)
         {
             using var paint = CreatePaint(color, SKPaintStyle.Fill);
-            canvas.DrawCircle(centerX, centerY, radius, paint);
+            _canvas.DrawCircle(centerX, centerY, radius, paint);
         }
 
         public void Circle(int centerX, int centerY, int radius, ReplayColor color, int thickness)
         {
             using var paint = CreatePaint(color, SKPaintStyle.Stroke, thickness);
-            canvas.DrawCircle(centerX, centerY, radius, paint);
+            _canvas.DrawCircle(centerX, centerY, radius, paint);
         }
 
         public void FillPolygon(ReplayColor color, params PixelPoint[] points)
@@ -631,7 +631,7 @@ public static class ReplayFrameRenderer
             foreach (var point in points.Skip(1)) path.LineTo(point.X, point.Y);
             path.Close();
             using var paint = CreatePaint(color, SKPaintStyle.Fill);
-            canvas.DrawPath(path, paint);
+            _canvas.DrawPath(path, paint);
         }
 
         public void Text(int x, int y, string value, ReplayColor color, int scale)
@@ -639,7 +639,7 @@ public static class ReplayFrameRenderer
             using var font = CreateFont(scale);
             using var paint = CreatePaint(color, SKPaintStyle.Fill);
             var metrics = font.Metrics;
-            canvas.DrawText(value, x, y - metrics.Ascent, font, paint);
+            _canvas.DrawText(value, x, y - metrics.Ascent, font, paint);
         }
 
         public void TextCentered(int centerX, int y, string value, ReplayColor color, int scale) =>
@@ -650,8 +650,8 @@ public static class ReplayFrameRenderer
 
         public void CopyTo(byte[] destination)
         {
-            canvas.Flush();
-            var source = bitmap.GetPixelSpan();
+            _canvas.Flush();
+            var source = _bitmap.GetPixelSpan();
             for (int sourceOffset = 0, destinationOffset = 0;
                  destinationOffset < destination.Length;
                  sourceOffset += 4, destinationOffset += 3)
@@ -664,11 +664,11 @@ public static class ReplayFrameRenderer
 
         public void Dispose()
         {
-            canvas.Dispose();
-            bitmap.Dispose();
+            _canvas.Dispose();
+            _bitmap.Dispose();
         }
 
-        private static SKFont CreateFont(int scale) => new(Typeface, Math.Max(8, 6f * scale));
+        private static SKFont CreateFont(int scale) => new(_typeface, Math.Max(8, 6f * scale));
 
         private static SKPaint CreatePaint(ReplayColor color, SKPaintStyle style, float strokeWidth = 1) => new()
         {

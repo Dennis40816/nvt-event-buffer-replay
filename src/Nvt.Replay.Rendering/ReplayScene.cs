@@ -212,20 +212,20 @@ public static class ReplaySceneFactory
 /// <summary>Stores contact gesture history and frame masks for constructing replay trails.</summary>
 public sealed class ReplayTrailHistory
 {
-    private readonly IReadOnlyDictionary<byte, IReadOnlyList<Gesture>> gesturesById;
-    private readonly uint[] reportedIdMasksByFrame;
-    private readonly uint[] activeIdMasksByFrame;
-    private readonly uint persistentIdMask;
+    private readonly IReadOnlyDictionary<byte, IReadOnlyList<Gesture>> _gesturesById;
+    private readonly uint[] _reportedIdMasksByFrame;
+    private readonly uint[] _activeIdMasksByFrame;
+    private readonly uint _persistentIdMask;
 
     private ReplayTrailHistory(
         IReadOnlyDictionary<byte, IReadOnlyList<Gesture>> gesturesById,
         uint[] reportedIdMasksByFrame,
         uint[] activeIdMasksByFrame)
     {
-        this.gesturesById = gesturesById;
-        this.reportedIdMasksByFrame = reportedIdMasksByFrame;
-        this.activeIdMasksByFrame = activeIdMasksByFrame;
-        persistentIdMask = Mask(gesturesById.Keys);
+        this._gesturesById = gesturesById;
+        this._reportedIdMasksByFrame = reportedIdMasksByFrame;
+        this._activeIdMasksByFrame = activeIdMasksByFrame;
+        _persistentIdMask = Mask(gesturesById.Keys);
         Statistics = new ReplayTrailStorageStatistics(
             gesturesById.Values.Sum(gestures => gestures.Count),
             gesturesById.Values.SelectMany(gestures => gestures).Sum(gesture => gesture.Points.Count),
@@ -234,7 +234,7 @@ public sealed class ReplayTrailHistory
     }
 
     /// <summary>Gets the number of logical frames represented by the stored contact history.</summary>
-    public int Count => reportedIdMasksByFrame.Length;
+    public int Count => _reportedIdMasksByFrame.Length;
 
     /// <summary>Gets the stored gesture, point, and reusable full-chunk counts.</summary>
     public ReplayTrailStorageStatistics Statistics { get; }
@@ -340,15 +340,15 @@ public sealed class ReplayTrailHistory
 
         var selectedIdMask = mode switch
         {
-            ReplayTrailMode.Recent => reportedIdMasksByFrame[logicalIndex],
-            ReplayTrailMode.UntilBreak => activeIdMasksByFrame[logicalIndex],
-            _ => persistentIdMask,
+            ReplayTrailMode.Recent => _reportedIdMasksByFrame[logicalIndex],
+            ReplayTrailMode.UntilBreak => _activeIdMasksByFrame[logicalIndex],
+            _ => _persistentIdMask,
         };
         var result = new List<ReplayContactTrail>();
         for (byte id = 0; id < 32; id++)
         {
             if ((selectedIdMask & Bit(id)) == 0) continue;
-            if (!gesturesById.TryGetValue(id, out var gestures)) continue;
+            if (!_gesturesById.TryGetValue(id, out var gestures)) continue;
             if (mode == ReplayTrailMode.Persistent)
             {
                 foreach (var gesture in gestures)
