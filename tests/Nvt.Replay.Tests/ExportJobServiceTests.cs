@@ -80,16 +80,19 @@ public sealed class ExportJobServiceTests
         ExportJobSnapshot? callbackSnapshot = null;
         var handle = service.Start(async (cancellationToken, _) =>
         {
+            var cancelled = new TaskCompletionSource<ReplayExportResult>(TaskCreationOptions.RunContinuationsAsynchronously);
             using var registration = cancellationToken.Register(() =>
             {
-                callbackSnapshot = Task.Run(() => service.Snapshot)
-                    .WaitAsync(TimeSpan.FromSeconds(1))
-                    .GetAwaiter()
-                    .GetResult();
+                // A dedicated thread keeps the read independent of thread-pool availability.
+                var reader = new Thread(() => callbackSnapshot = service.Snapshot) { IsBackground = true };
+                reader.Start();
+                // This timeout is only a hang guard for a lock regression.
+                var readCompleted = reader.Join(TimeSpan.FromMinutes(1));
+                cancelled.SetCanceled(cancellationToken);
+                Assert.True(readCompleted, "The snapshot reader could not finish while the cancellation callback was running.");
             });
             started.SetResult();
-            await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
-            return Result("unreachable.mp4");
+            return await cancelled.Task;
         });
         await started.Task;
 
