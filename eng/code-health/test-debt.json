@@ -775,16 +775,6 @@
     },
     {
       "owner": "NFU",
-      "path": "tests/Nvt.Replay.Tests/ExportJobServiceTests.cs",
-      "syntaxHash": "25eaebf4afb9324e8037c3e8e8e62289b53b3a633c178c3767ba57e0588673f6",
-      "project": "Nvt.Replay.Tests",
-      "count": 1,
-      "member": "Nvt.Replay.Tests.ExportJobServiceTests.Cancellation_callbacks_can_read_service_state_without_running_under_the_service_lock()",
-      "symbol": "Task.Delay",
-      "rule": "timeWaitsInTests"
-    },
-    {
-      "owner": "NFU",
       "path": "tests/Nvt.Replay.Tests/ReplayExportTests.cs",
       "syntaxHash": "c081b9e1e9c648cebbe2433b8bf7a8702090b91b6dc13d6a9fed592f725297ce",
       "project": "Nvt.Replay.Tests",
