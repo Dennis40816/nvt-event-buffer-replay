@@ -127,12 +127,12 @@ public sealed class ReplayPaintWorkspace
     /// <summary>Defines the largest allowed X or Y maximum in a Paint panel extent.</summary>
     public const double MaximumPanelCoordinate = 1_000_000;
 
-    private readonly ITouchReplaySession replay;
-    private readonly ReplayTrailHistory trailHistory;
-    private readonly ReplayLegendOccupancySummary legendOccupancy;
-    private IReadOnlyList<ReplayDiagnostic> diagnostics;
-    private IReadOnlyList<ReplayMarker> markers;
-    private ReplayPaintAnnotationIndex annotationIndex;
+    private readonly ITouchReplaySession _replay;
+    private readonly ReplayTrailHistory _trailHistory;
+    private readonly ReplayLegendOccupancySummary _legendOccupancy;
+    private IReadOnlyList<ReplayDiagnostic> _diagnostics;
+    private IReadOnlyList<ReplayMarker> _markers;
+    private ReplayPaintAnnotationIndex _annotationIndex;
 
     /// <summary>Creates Paint state for a replay and matching trail history, with validated settings and annotation snapshots.</summary>
     public ReplayPaintWorkspace(
@@ -147,26 +147,26 @@ public sealed class ReplayPaintWorkspace
         if (trailHistory.Count != replay.Count)
             throw new ArgumentException("Trail history must describe the same number of frames as the replay.", nameof(trailHistory));
 
-        this.replay = replay;
-        this.trailHistory = trailHistory;
+        this._replay = replay;
+        this._trailHistory = trailHistory;
         var allReportedContacts = replay.AllReportedContacts;
-        this.diagnostics = Snapshot(diagnostics ?? replay.Diagnostics);
-        this.markers = Snapshot(markers ?? []);
+        this._diagnostics = Snapshot(diagnostics ?? replay.Diagnostics);
+        this._markers = Snapshot(markers ?? []);
         Settings = settings ?? ReplayPaintSettings.Default(ReplayExtent.Measure(allReportedContacts));
         Validate(Settings, replay.Count);
-        legendOccupancy = ReplayLegendOccupancySummary.Create(allReportedContacts, Settings.PanelExtent);
-        annotationIndex = ReplayPaintAnnotationIndex.Create(this.diagnostics, this.markers, replay.Count);
+        _legendOccupancy = ReplayLegendOccupancySummary.Create(allReportedContacts, Settings.PanelExtent);
+        _annotationIndex = ReplayPaintAnnotationIndex.Create(this._diagnostics, this._markers, replay.Count);
         ResolvedLegendPosition = ResolveLegendPosition(Settings);
     }
 
     /// <summary>Gets the replay session used to create Paint scenes.</summary>
-    public ITouchReplaySession Replay => replay;
+    public ITouchReplaySession Replay => _replay;
     /// <summary>Gets the trail history associated with the replay's frames.</summary>
-    public ReplayTrailHistory TrailHistory => trailHistory;
+    public ReplayTrailHistory TrailHistory => _trailHistory;
     /// <summary>Gets the current snapshot of diagnostics used for scene annotations.</summary>
-    public IReadOnlyList<ReplayDiagnostic> Diagnostics => diagnostics;
+    public IReadOnlyList<ReplayDiagnostic> Diagnostics => _diagnostics;
     /// <summary>Gets the current snapshot of markers used for scene annotations.</summary>
-    public IReadOnlyList<ReplayMarker> Markers => markers;
+    public IReadOnlyList<ReplayMarker> Markers => _markers;
     /// <summary>Gets the current validated Paint rendering settings.</summary>
     public ReplayPaintSettings Settings { get; private set; }
     /// <summary>Gets the explicit or automatically selected legend position for the current settings.</summary>
@@ -182,7 +182,7 @@ public sealed class ReplayPaintWorkspace
     public ReplayPaintUpdate Update(ReplayPaintSettings settings)
     {
         ArgumentNullException.ThrowIfNull(settings);
-        Validate(settings, replay.Count);
+        Validate(settings, _replay.Count);
         if (settings == Settings)
             return new ReplayPaintUpdate(Revision, GeometryRevision, ReplayPaintChangeImpact.None);
 
@@ -209,40 +209,40 @@ public sealed class ReplayPaintWorkspace
     {
         ArgumentNullException.ThrowIfNull(diagnostics);
         ArgumentNullException.ThrowIfNull(markers);
-        if (DiagnosticsEqual(this.diagnostics, diagnostics) && MarkersEqual(this.markers, markers))
+        if (DiagnosticsEqual(this._diagnostics, diagnostics) && MarkersEqual(this._markers, markers))
             return new ReplayPaintAnnotationUpdate(AnnotationRevision, Changed: false);
 
         var nextDiagnostics = Snapshot(diagnostics);
         var nextMarkers = Snapshot(markers);
-        var nextIndex = ReplayPaintAnnotationIndex.Create(nextDiagnostics, nextMarkers, replay.Count);
-        this.diagnostics = nextDiagnostics;
-        this.markers = nextMarkers;
-        annotationIndex = nextIndex;
+        var nextIndex = ReplayPaintAnnotationIndex.Create(nextDiagnostics, nextMarkers, _replay.Count);
+        this._diagnostics = nextDiagnostics;
+        this._markers = nextMarkers;
+        _annotationIndex = nextIndex;
         AnnotationRevision = checked(AnnotationRevision + 1);
         return new ReplayPaintAnnotationUpdate(AnnotationRevision, Changed: true);
     }
 
     /// <summary>Seeks the replay to a logical frame index and creates its projected scene with trails and annotations.</summary>
-    public ReplayScene CreateScene(int logicalIndex) => CreateScene(replay.Seek(logicalIndex));
+    public ReplayScene CreateScene(int logicalIndex) => CreateScene(_replay.Seek(logicalIndex));
 
     /// <summary>Creates a projected scene for an in-range snapshot using current Paint settings, trails, and annotations.</summary>
     public ReplayScene CreateScene(ITouchReplaySnapshot snapshot)
     {
         ArgumentNullException.ThrowIfNull(snapshot);
-        if (snapshot.LogicalIndex < 0 || snapshot.LogicalIndex >= replay.Count)
+        if (snapshot.LogicalIndex < 0 || snapshot.LogicalIndex >= _replay.Count)
             throw new ArgumentOutOfRangeException(nameof(snapshot), "Snapshot must belong to the replay frame range.");
 
         var trails = Settings.TraceVisible || Settings.TrailPointsVisible
-            ? trailHistory.Build(
+            ? _trailHistory.Build(
                 snapshot.LogicalIndex,
                 Settings.TrailRetention,
                 Settings.TrailLength,
                 Settings.TrailVisibilityStart)
             : [];
-        var annotations = annotationIndex.Select(snapshot);
+        var annotations = _annotationIndex.Select(snapshot);
         return ReplaySceneFactory.CreateProjected(
             snapshot,
-            replay.Count,
+            _replay.Count,
             Settings.PanelExtent,
             annotations.Diagnostics,
             annotations.MarkerLabels,
@@ -267,7 +267,7 @@ public sealed class ReplayPaintWorkspace
     private ReplayLegendPosition ResolveLegendPosition(ReplayPaintSettings settings) =>
         settings.LegendPosition == ReplayLegendPosition.Auto
             ? ReplayLegendPositioner.Choose(
-                legendOccupancy,
+                _legendOccupancy,
                 settings.PanelExtent,
                 settings.ReverseX,
                 settings.ReverseY,

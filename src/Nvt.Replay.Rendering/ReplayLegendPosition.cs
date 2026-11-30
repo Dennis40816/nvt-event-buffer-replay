@@ -148,15 +148,15 @@ public static class ReplayLegendPositioner
 internal sealed class ReplayLegendOccupancySummary
 {
     private const int GridSize = 64;
-    private readonly Cell[] cells;
+    private readonly Cell[] _cells;
 
     private ReplayLegendOccupancySummary(Cell[] cells, int rowCount)
     {
-        this.cells = cells;
+        this._cells = cells;
         RowCount = rowCount;
     }
 
-    public bool IsEmpty => cells.Length == 0;
+    public bool IsEmpty => _cells.Length == 0;
     public int RowCount { get; }
 
     public static ReplayLegendOccupancySummary Create(
@@ -212,7 +212,7 @@ internal sealed class ReplayLegendOccupancySummary
         bool swapAxes)
     {
         var result = 0d;
-        foreach (var cell in cells)
+        foreach (var cell in _cells)
         {
             var x = Math.Clamp(swapAxes ? cell.Y / extent.MaximumY : cell.X / extent.MaximumX, 0, 1);
             var y = Math.Clamp(swapAxes ? cell.X / extent.MaximumX : cell.Y / extent.MaximumY, 0, 1);
