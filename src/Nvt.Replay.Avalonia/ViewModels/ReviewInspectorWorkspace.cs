@@ -40,17 +40,17 @@ public sealed class ReviewInspectorWorkspace
 {
     private readonly IReadOnlyList<ITouchReplaySnapshot> frames;
     private readonly IReadOnlyList<ReplayDiagnostic> baseDiagnostics;
-    private readonly RegisterAnnotationProjection? registerAnnotations;
-    private readonly IReadOnlyDictionary<string, int> logicalIndexBySourceId;
-    private readonly List<ReplayMarker> markers = [];
-    private readonly IReadOnlyList<ReplayMarker> markerView;
-    private readonly TimeProvider timeProvider;
+    private readonly RegisterAnnotationProjection? _registerAnnotations;
+    private readonly IReadOnlyDictionary<string, int> _logicalIndexBySourceId;
+    private readonly List<ReplayMarker> _markers = [];
+    private readonly IReadOnlyList<ReplayMarker> _markerView;
+    private readonly TimeProvider _timeProvider;
     private readonly Func<string, bool> evidenceExists;
     // UI thread only; publish the complete projection before updating its revision or selection.
     private ReviewPresentationIndex _presentationIndex = ReviewPresentationIndex.Empty;
-    private ReviewSession reviewSession = null!;
-    private ReviewSessionOptions reviewOptions;
-    private ReplayRenderMode renderMode;
+    private ReviewSession _reviewSession = null!;
+    private ReviewSessionOptions _reviewOptions;
+    private ReplayRenderMode _renderMode;
 
     /// <summary>Creates review and inspector state from replay snapshots, diagnostics, and optional annotations and markers.</summary>
     public ReviewInspectorWorkspace(
@@ -65,14 +65,14 @@ public sealed class ReviewInspectorWorkspace
     {
         this.frames = frames ?? throw new ArgumentNullException(nameof(frames));
         baseDiagnostics = diagnostics ?? throw new ArgumentNullException(nameof(diagnostics));
-        this.registerAnnotations = registerAnnotations;
-        this.renderMode = renderMode;
-        this.timeProvider = timeProvider ?? TimeProvider.System;
-        this.reviewOptions = reviewOptions ?? ReviewSessionOptions.Default;
+        this._registerAnnotations = registerAnnotations;
+        this._renderMode = renderMode;
+        this._timeProvider = timeProvider ?? TimeProvider.System;
+        this._reviewOptions = reviewOptions ?? ReviewSessionOptions.Default;
         this.evidenceExists = evidenceExists ?? File.Exists;
-        if (markers is not null) this.markers.AddRange(MaterializeMarkers(markers, nameof(markers), frames.Count));
-        markerView = this.markers.AsReadOnly();
-        logicalIndexBySourceId = BuildLogicalIndex();
+        if (markers is not null) this._markers.AddRange(MaterializeMarkers(markers, nameof(markers), frames.Count));
+        _markerView = this._markers.AsReadOnly();
+        _logicalIndexBySourceId = BuildLogicalIndex();
         CurrentLogicalIndex = frames.Count == 0 ? -1 : 0;
         RebuildReviewSession();
         RefreshPresentation();
@@ -85,13 +85,13 @@ public sealed class ReviewInspectorWorkspace
     public IReadOnlyList<ReplayDiagnostic> BaseDiagnostics => baseDiagnostics;
 
     /// <summary>Gets a read-only view of the workspace's current replay markers.</summary>
-    public IReadOnlyList<ReplayMarker> Markers => markerView;
+    public IReadOnlyList<ReplayMarker> Markers => _markerView;
 
     /// <summary>Gets the current review session containing original and marker diagnostics with human review state.</summary>
-    public ReviewSession ReviewSession => reviewSession;
+    public ReviewSession ReviewSession => _reviewSession;
 
     /// <summary>Gets the options used by the current review session.</summary>
-    public ReviewSessionOptions ReviewOptions => reviewSession.Options;
+    public ReviewSessionOptions ReviewOptions => _reviewSession.Options;
 
     /// <summary>Gets the revision incremented whenever the workspace replaces its review session.</summary>
     public long ReviewSessionRevision { get; private set; }
@@ -152,7 +152,7 @@ public sealed class ReviewInspectorWorkspace
 
     /// <summary>Gets the selected marker from the workspace's marker list, or null when unavailable.</summary>
     public ReplayMarker? SelectedMarker => SelectedMarkerId is { } id
-        ? markers.FirstOrDefault(marker => marker.Id.Equals(id, StringComparison.Ordinal))
+        ? _markers.FirstOrDefault(marker => marker.Id.Equals(id, StringComparison.Ordinal))
         : null;
 
     /// <summary>Selects a replay snapshot by logical index and rebuilds its inspector presentation.</summary>
@@ -168,8 +168,8 @@ public sealed class ReviewInspectorWorkspace
     /// <summary>Changes the replay render mode and refreshes the selected frame's inspector presentation.</summary>
     public void SetRenderMode(ReplayRenderMode value)
     {
-        if (renderMode == value) return;
-        renderMode = value;
+        if (_renderMode == value) return;
+        _renderMode = value;
         RefreshPresentation();
     }
 
@@ -177,9 +177,9 @@ public sealed class ReviewInspectorWorkspace
     public bool SetReviewOptions(ReviewSessionOptions value)
     {
         ArgumentNullException.ThrowIfNull(value);
-        if (reviewOptions == value && reviewSession.Options == value) return false;
-        reviewOptions = value;
-        reviewSession.Options = value;
+        if (_reviewOptions == value && _reviewSession.Options == value) return false;
+        _reviewOptions = value;
+        _reviewSession.Options = value;
         return true;
     }
 
@@ -268,15 +268,15 @@ public sealed class ReviewInspectorWorkspace
 
     /// <summary>Acknowledges a review group and refreshes the visible finding groups.</summary>
     public ReviewEventGroup AcknowledgeFinding(string groupId) =>
-        MutateFinding(groupId, reviewSession.Acknowledge);
+        MutateFinding(groupId, _reviewSession.Acknowledge);
 
     /// <summary>Sets a review group's human disposition and refreshes the visible finding groups.</summary>
     public ReviewEventGroup SetFindingDisposition(string groupId, ReviewDisposition disposition) =>
-        MutateFinding(groupId, id => reviewSession.SetDisposition(id, disposition));
+        MutateFinding(groupId, id => _reviewSession.SetDisposition(id, disposition));
 
     /// <summary>Resolves an acknowledged review group when its captured alarm state permits resolution.</summary>
     public ReviewEventGroup ResolveFinding(string groupId) =>
-        MutateFinding(groupId, reviewSession.Resolve);
+        MutateFinding(groupId, _reviewSession.Resolve);
 
     /// <summary>Creates and selects a uniquely named marker at the currently selected replay frame.</summary>
     public ReplayMarker AddMarker(string? label = null)
@@ -290,15 +290,15 @@ public sealed class ReviewInspectorWorkspace
         {
             id = $"marker-{Guid.NewGuid():N}";
         }
-        while (markers.Any(marker => marker.Id.Equals(id, StringComparison.Ordinal)));
+        while (_markers.Any(marker => marker.Id.Equals(id, StringComparison.Ordinal)));
 
         var marker = new ReplayMarker(
             id,
             normalizedLabel,
             CurrentLogicalIndex,
             CurrentLogicalIndex,
-            timeProvider.GetUtcNow());
-        markers.Add(marker);
+            _timeProvider.GetUtcNow());
+        _markers.Add(marker);
         RebuildReviewSession($"ANNOTATION_MARKER:{marker.Id}");
         SelectedMarkerId = marker.Id;
         return marker;
@@ -317,7 +317,7 @@ public sealed class ReviewInspectorWorkspace
             return marker;
         }
         var renamed = marker with { Label = normalized };
-        markers[index] = renamed;
+        _markers[index] = renamed;
         RebuildReviewSession($"ANNOTATION_MARKER:{renamed.Id}");
         SelectedMarkerId = renamed.Id;
         return renamed;
@@ -340,7 +340,7 @@ public sealed class ReviewInspectorWorkspace
     {
         ArgumentNullException.ThrowIfNull(evidence);
         ValidateEvidence(evidence, nameof(evidence));
-        if (markers.SelectMany(marker => marker.Evidence ?? []).Any(item =>
+        if (_markers.SelectMany(marker => marker.Evidence ?? []).Any(item =>
                 item.Id.Equals(evidence.Id, StringComparison.Ordinal)))
         {
             throw new ArgumentException($"Duplicate evidence ID '{evidence.Id}'.", nameof(evidence));
@@ -355,9 +355,9 @@ public sealed class ReviewInspectorWorkspace
     public bool RemoveMarker(string markerId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(markerId);
-        var index = markers.FindIndex(marker => marker.Id.Equals(markerId, StringComparison.Ordinal));
+        var index = _markers.FindIndex(marker => marker.Id.Equals(markerId, StringComparison.Ordinal));
         if (index < 0) return false;
-        markers.RemoveAt(index);
+        _markers.RemoveAt(index);
         if (SelectedMarkerId?.Equals(markerId, StringComparison.Ordinal) == true ||
             SelectedFindingGroupId?.Equals($"ANNOTATION_MARKER:{markerId}", StringComparison.Ordinal) == true)
         {
@@ -370,9 +370,9 @@ public sealed class ReviewInspectorWorkspace
     /// <summary>Removes all replay markers, refreshes affected review state, and returns the number removed.</summary>
     public int ClearMarkers()
     {
-        var count = markers.Count;
+        var count = _markers.Count;
         if (count == 0) return 0;
-        markers.Clear();
+        _markers.Clear();
         if (SelectedFinding?.Category == ReviewEventCategory.Annotation || SelectedMarkerId is not null)
             ClearFindingSelection();
         RebuildReviewSession();
@@ -389,35 +389,35 @@ public sealed class ReviewInspectorWorkspace
         var importedState = reviewStates.ToArray();
         if (importedState.Any(state => state is null))
             throw new ArgumentException("Review state collections cannot contain null entries.", nameof(reviewStates));
-        var priorState = reviewSession.ExportState();
-        var markersChanged = !MarkerSequencesEqual(markers, replacement);
+        var priorState = _reviewSession.ExportState();
+        var markersChanged = !MarkerSequencesEqual(_markers, replacement);
         var replacementSession = CreateReviewSession(replacement);
         var unresolved = replacementSession.ImportState(importedState);
         var replacementState = replacementSession.ExportState();
         var reviewStateChanged = !StateSequencesEqual(priorState, replacementState);
         if (!markersChanged && !reviewStateChanged)
-            return new ReviewWorkspaceImportResult(markers.Count, unresolved, false, false);
+            return new ReviewWorkspaceImportResult(_markers.Count, unresolved, false, false);
 
         var priorGroupId = SelectedFindingGroupId;
         var priorOccurrenceId = SelectedOccurrenceId;
         var priorMarkerId = SelectedMarkerId;
         if (markersChanged)
         {
-            markers.Clear();
-            markers.AddRange(replacement);
+            _markers.Clear();
+            _markers.AddRange(replacement);
         }
-        reviewSession = replacementSession;
+        _reviewSession = replacementSession;
         ReviewSessionRevision++;
         ReportRevision++;
         RefreshVisibleGroups();
         RestoreSelection(priorGroupId, priorOccurrenceId, priorMarkerId);
-        return new ReviewWorkspaceImportResult(markers.Count, unresolved, markersChanged, reviewStateChanged);
+        return new ReviewWorkspaceImportResult(_markers.Count, unresolved, markersChanged, reviewStateChanged);
     }
 
     /// <summary>Selects an existing marker and its review occurrence when visible.</summary>
     public bool SelectMarker(string markerId)
     {
-        if (!markers.Any(marker => marker.Id.Equals(markerId, StringComparison.Ordinal))) return false;
+        if (!_markers.Any(marker => marker.Id.Equals(markerId, StringComparison.Ordinal))) return false;
         SelectedMarkerId = markerId;
         var group = _presentationIndex.VisibleGroups.FirstOrDefault(item =>
             item.Id.Equals($"ANNOTATION_MARKER:{markerId}", StringComparison.Ordinal));
@@ -450,7 +450,7 @@ public sealed class ReviewInspectorWorkspace
         Func<string, ReviewEventGroup> mutation)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(groupId);
-        var previous = reviewSession.Find(groupId);
+        var previous = _reviewSession.Find(groupId);
         var updated = mutation(groupId);
         if (previous.WorkflowState != updated.WorkflowState || previous.Disposition != updated.Disposition)
             ReportRevision++;
@@ -461,9 +461,9 @@ public sealed class ReviewInspectorWorkspace
     private (ReplayMarker Marker, int Index) FindMarker(string markerId)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(markerId);
-        var index = markers.FindIndex(marker => marker.Id.Equals(markerId, StringComparison.Ordinal));
+        var index = _markers.FindIndex(marker => marker.Id.Equals(markerId, StringComparison.Ordinal));
         return index >= 0
-            ? (markers[index], index)
+            ? (_markers[index], index)
             : throw new KeyNotFoundException($"Marker '{markerId}' was not found.");
     }
 
@@ -478,7 +478,7 @@ public sealed class ReviewInspectorWorkspace
             SelectMarker(marker.Id);
             return marker;
         }
-        markers[index] = updated;
+        _markers[index] = updated;
         RebuildReviewSession($"ANNOTATION_MARKER:{updated.Id}");
         SelectedMarkerId = updated.Id;
         return updated;
@@ -486,7 +486,7 @@ public sealed class ReviewInspectorWorkspace
 
     private void EnsureUniqueMarkerLabel(string label, string? exceptMarkerId)
     {
-        if (markers.Any(marker =>
+        if (_markers.Any(marker =>
             !marker.Id.Equals(exceptMarkerId, StringComparison.Ordinal) &&
             marker.Label.Equals(label, StringComparison.OrdinalIgnoreCase)))
         {
@@ -497,7 +497,7 @@ public sealed class ReviewInspectorWorkspace
     private string NextMarkerLabel()
     {
         var number = 1;
-        while (markers.Any(marker => marker.Label.Equals($"Marker {number}", StringComparison.OrdinalIgnoreCase)))
+        while (_markers.Any(marker => marker.Label.Equals($"Marker {number}", StringComparison.OrdinalIgnoreCase)))
             number++;
         return $"Marker {number}";
     }
@@ -516,8 +516,8 @@ public sealed class ReviewInspectorWorkspace
             snapshot.DecodedFrame,
             snapshot,
             frames.Count,
-            renderMode,
-            registerAnnotations?.Find(source.StableId));
+            _renderMode,
+            _registerAnnotations?.Find(source.StableId));
         if (SelectedContactId is { } id &&
             CurrentPresentation.Contacts.All(contact => contact.Id != id))
         {
@@ -528,13 +528,13 @@ public sealed class ReviewInspectorWorkspace
     private IReadOnlyList<string> RebuildReviewSession(
         string? preferredGroupId = null)
     {
-        var priorState = reviewSession?.ExportState() ?? [];
-        if (reviewSession is not null) reviewOptions = reviewSession.Options;
+        var priorState = _reviewSession?.ExportState() ?? [];
+        if (_reviewSession is not null) _reviewOptions = _reviewSession.Options;
         var priorGroupId = preferredGroupId ?? SelectedFindingGroupId;
         var priorOccurrenceId = SelectedOccurrenceId;
         var priorMarkerId = SelectedMarkerId;
-        reviewSession = CreateReviewSession(markers);
-        reviewSession.ImportState(priorState);
+        _reviewSession = CreateReviewSession(_markers);
+        _reviewSession.ImportState(priorState);
         ReviewSessionRevision++;
         ReportRevision++;
         RefreshVisibleGroups();
@@ -547,8 +547,8 @@ public sealed class ReviewInspectorWorkspace
         var markerDiagnostics = sourceMarkers.Select(MarkerDiagnostic).ToArray();
         return new ReviewSession(
             new CompositeReadOnlyList<ReplayDiagnostic>(baseDiagnostics, markerDiagnostics),
-            logicalIndexBySourceId,
-            reviewOptions);
+            _logicalIndexBySourceId,
+            _reviewOptions);
     }
 
     private void RestoreSelection(string? groupId, string? occurrenceId, string? markerId)
@@ -556,7 +556,7 @@ public sealed class ReviewInspectorWorkspace
         SelectedFindingGroupId = null;
         SelectedOccurrenceId = null;
         SelectedMarkerId = markerId is not null &&
-            markers.Any(marker => marker.Id.Equals(markerId, StringComparison.Ordinal))
+            _markers.Any(marker => marker.Id.Equals(markerId, StringComparison.Ordinal))
                 ? markerId
                 : null;
         if (groupId is null || !_presentationIndex.VisibleGroupsById.TryGetValue(groupId, out var group)) return;
@@ -696,7 +696,7 @@ public sealed class ReviewInspectorWorkspace
 
     private void RefreshVisibleGroups()
     {
-        var visibleGroups = reviewSession.Filter(Filter)
+        var visibleGroups = _reviewSession.Filter(Filter)
             .Where(group =>
                 group.Severity >= DiagnosticSeverity.Warning ||
                 group.IsAsil ||

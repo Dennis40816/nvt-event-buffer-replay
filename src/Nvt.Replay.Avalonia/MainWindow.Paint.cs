@@ -12,12 +12,12 @@ namespace Nvt.Replay.Avalonia;
 
 public partial class MainWindow : Window
 {
-    private static readonly ReplayExtent DefaultPaintExtent = new(2304, 1280);
+    private static readonly ReplayExtent _defaultPaintExtent = new(2304, 1280);
     private ReplayPaintWorkspace? paintWorkspace;
     private readonly OperationOwner _zoomHint = new(); // UI thread only.
-    private readonly EventSuppressionScope synchronizingPaintControls = new();
+    private readonly EventSuppressionScope _synchronizingPaintControls = new();
     internal ReplayPaintWorkspace? PaintWorkspace => paintWorkspace;
-    private ReplayExtent CurrentPaintExtent => paintWorkspace?.Settings.PanelExtent ?? DefaultPaintExtent;
+    private ReplayExtent CurrentPaintExtent => paintWorkspace?.Settings.PanelExtent ?? _defaultPaintExtent;
 
     private ReplayRenderMode CurrentPaintMode =>
         paintWorkspace?.Settings.PointView ?? ReplayRenderMode.HostState;
@@ -30,7 +30,7 @@ public partial class MainWindow : Window
     private ReplayRenderSettings CurrentReplayRenderSettings()
     {
         if (paintWorkspace is not null) return paintWorkspace.CreateRenderSettings();
-        var settings = ReplayPaintSettings.Default(DefaultPaintExtent) with { Theme = CurrentReplayTheme() };
+        var settings = ReplayPaintSettings.Default(_defaultPaintExtent) with { Theme = CurrentReplayTheme() };
         return new ReplayRenderSettings(
             settings.PointView,
             settings.Theme,
@@ -84,7 +84,7 @@ public partial class MainWindow : Window
 
     private ReplayPaintUpdate ApplyPaintSettings(ReplayPaintSettings settings)
     {
-        if (synchronizingPaintControls.IsActive || paintWorkspace is null) return default;
+        if (_synchronizingPaintControls.IsActive || paintWorkspace is null) return default;
         var previous = paintWorkspace.Settings;
         var update = paintWorkspace.Update(settings);
         if (!update.Changed) return update;
@@ -126,7 +126,7 @@ public partial class MainWindow : Window
     {
         if (paintWorkspace is null) return;
         var settings = paintWorkspace.Settings;
-        using (synchronizingPaintControls.Enter())
+        using (_synchronizingPaintControls.Enter())
         {
             SelectOption(PaintModeComboBox, settings.PointView.ToString());
             SelectOption(TrailModeComboBox, settings.TrailRetention.ToString());
@@ -176,7 +176,7 @@ public partial class MainWindow : Window
 
     private void PaintModeComboBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (synchronizingPaintControls.IsActive || paintWorkspace is null) return;
+        if (_synchronizingPaintControls.IsActive || paintWorkspace is null) return;
         if ((sender as ComboBox)?.SelectedItem is not SelectOption option ||
             !Enum.TryParse<ReplayRenderMode>(option.Value, out var mode))
             return;
@@ -240,7 +240,7 @@ public partial class MainWindow : Window
 
     private void TrailModeComboBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (synchronizingPaintControls.IsActive || paintWorkspace is null) return;
+        if (_synchronizingPaintControls.IsActive || paintWorkspace is null) return;
         if ((sender as ComboBox)?.SelectedItem is not SelectOption option ||
             !Enum.TryParse<ReplayTrailMode>(option.Value, out var selectedMode))
             return;
@@ -250,7 +250,7 @@ public partial class MainWindow : Window
 
     private void TrailLengthComboBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (synchronizingPaintControls.IsActive || paintWorkspace is null) return;
+        if (_synchronizingPaintControls.IsActive || paintWorkspace is null) return;
         if ((sender as ComboBox)?.SelectedItem is not ComboBoxItem item ||
             !int.TryParse(item.Tag?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var selectedLength))
             return;
@@ -259,7 +259,7 @@ public partial class MainWindow : Window
 
     private void TraceToggleButton_OnIsCheckedChanged(object? sender, RoutedEventArgs e)
     {
-        if (synchronizingPaintControls.IsActive || paintWorkspace is null) return;
+        if (_synchronizingPaintControls.IsActive || paintWorkspace is null) return;
         var visible = TraceToggleButton.IsChecked == true;
         ApplyPaintSettings(paintWorkspace.Settings with { TraceVisible = visible });
         SessionStatusText.Text = visible
@@ -269,7 +269,7 @@ public partial class MainWindow : Window
 
     private void TrailPointsToggleButton_OnIsCheckedChanged(object? sender, RoutedEventArgs e)
     {
-        if (synchronizingPaintControls.IsActive || paintWorkspace is null) return;
+        if (_synchronizingPaintControls.IsActive || paintWorkspace is null) return;
         var visible = TrailPointsToggleButton.IsChecked == true;
         ApplyPaintSettings(paintWorkspace.Settings with { TrailPointsVisible = visible });
         SessionStatusText.Text = visible
@@ -285,7 +285,7 @@ public partial class MainWindow : Window
 
     private void LegendPositionComboBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (synchronizingPaintControls.IsActive || paintWorkspace is null) return;
+        if (_synchronizingPaintControls.IsActive || paintWorkspace is null) return;
         if ((sender as ComboBox)?.SelectedItem is not SelectOption option ||
             !Enum.TryParse<ReplayLegendPosition>(option.Value, out var selectedPosition))
             return;
@@ -294,14 +294,14 @@ public partial class MainWindow : Window
 
     private void LegendVisibleToggleButton_OnIsCheckedChanged(object? sender, RoutedEventArgs e)
     {
-        if (synchronizingPaintControls.IsActive || paintWorkspace is null) return;
+        if (_synchronizingPaintControls.IsActive || paintWorkspace is null) return;
         ApplyPaintSettings(
             paintWorkspace.Settings with { LegendVisible = LegendVisibleToggleButton.IsChecked == true });
     }
 
     private void LegendCompactToggleButton_OnIsCheckedChanged(object? sender, RoutedEventArgs e)
     {
-        if (synchronizingPaintControls.IsActive || paintWorkspace is null) return;
+        if (_synchronizingPaintControls.IsActive || paintWorkspace is null) return;
         ApplyPaintSettings(
             paintWorkspace.Settings with { LegendCollapsed = LegendCompactToggleButton.IsChecked == true });
     }
@@ -314,7 +314,7 @@ public partial class MainWindow : Window
 
     private void ReverseAxisToggleButton_OnIsCheckedChanged(object? sender, RoutedEventArgs e)
     {
-        if (synchronizingPaintControls.IsActive || paintWorkspace is null) return;
+        if (_synchronizingPaintControls.IsActive || paintWorkspace is null) return;
         ApplyPaintSettings(
             paintWorkspace.Settings with
             {
@@ -326,7 +326,7 @@ public partial class MainWindow : Window
 
     private void GridStrengthToggleButton_OnIsCheckedChanged(object? sender, RoutedEventArgs e)
     {
-        if (synchronizingPaintControls.IsActive || paintWorkspace is null) return;
+        if (_synchronizingPaintControls.IsActive || paintWorkspace is null) return;
         var strong = GridStrengthToggleButton.IsChecked == true;
         GridStrengthToggleButton.Content = strong ? "Grid +" : "Grid";
         ApplyPaintSettings(paintWorkspace.Settings with { StrongGrid = strong });

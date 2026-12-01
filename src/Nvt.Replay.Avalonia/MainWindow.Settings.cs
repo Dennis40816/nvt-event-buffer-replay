@@ -9,12 +9,12 @@ namespace Nvt.Replay.Avalonia;
 
 public partial class MainWindow : Window
 {
-    private readonly EventSuppressionScope synchronizingAutoPauseControls = new();
-    private bool comboBoxDismissHandlersAttached;
+    private readonly EventSuppressionScope _synchronizingAutoPauseControls = new();
+    private bool _comboBoxDismissHandlersAttached;
     private void AttachComboBoxDismissHandlers()
     {
-        if (comboBoxDismissHandlersAttached) return;
-        comboBoxDismissHandlersAttached = true;
+        if (_comboBoxDismissHandlersAttached) return;
+        _comboBoxDismissHandlersAttached = true;
         foreach (var comboBox in this.GetVisualDescendants().OfType<ComboBox>())
             comboBox.DropDownClosed += ComboBox_OnAnyDropDownClosed;
     }
@@ -65,7 +65,7 @@ public partial class MainWindow : Window
 
     private void TransportAutoPauseOption_OnChanged(object? sender, RoutedEventArgs e)
     {
-        if (synchronizingAutoPauseControls.IsActive || TransportPauseOnAlarmCheckBox is null) return;
+        if (_synchronizingAutoPauseControls.IsActive || TransportPauseOnAlarmCheckBox is null) return;
         var preferences = new ReplayPlaybackPreferences(
             TransportPauseOnAlarmCheckBox.IsChecked == true,
             TransportPauseOnBreakCheckBox.IsChecked == true,
@@ -78,7 +78,7 @@ public partial class MainWindow : Window
     {
         if (syncTransportControls)
         {
-            using (synchronizingAutoPauseControls.Enter())
+            using (_synchronizingAutoPauseControls.Enter())
             {
                 TransportPauseOnAlarmCheckBox.IsChecked = preferences.PauseOnAlarmOrQaFail;
                 TransportPauseOnBreakCheckBox.IsChecked = preferences.PauseOnBreak;

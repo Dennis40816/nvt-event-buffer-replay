@@ -25,9 +25,9 @@ public partial class MainWindow : Window
     private readonly ExportJobService outputExportJobs = new();
     private readonly OutputWindowState _outputState = new();
     private readonly OutputPreviewState _outputPreview = new();
-    private CaptureAnalysisReport? currentOutputReport;
+    private CaptureAnalysisReport? _currentOutputReport;
     private readonly EventSuppressionScope configuringOutputSettings = new();
-    private readonly EventSuppressionScope configuringOutputRange = new();
+    private readonly EventSuppressionScope _configuringOutputRange = new();
     internal ReplayOutputSettings OutputSettings => outputWorkspace.Settings;
     internal long OutputSettingsRevision => outputWorkspace.Revision;
     internal ReplayOutputPlanIdentity? OutputPreviewPlanIdentity => _outputPreview.Plan?.Identity;
@@ -36,7 +36,7 @@ public partial class MainWindow : Window
     internal int OutputReportBuildCount => _outputState.ReportService.BuildCount;
     internal int OutputVideoRenderCount => OutputVideoPreview.RgbRenderCount;
     internal bool OutputVideoPreviewDirty => _outputPreview.Dirty;
-    internal CaptureAnalysisReport? CurrentOutputReport => currentOutputReport;
+    internal CaptureAnalysisReport? CurrentOutputReport => _currentOutputReport;
     internal Action<string>? OutputFolderRevealActionForTesting { get => TestSeams.OutputFolderRevealAction; set => TestSeams.OutputFolderRevealAction = value; }
     internal Func<CancellationToken, Task<FfmpegProbeResult>>? FfmpegProbeForTesting { get => TestSeams.FfmpegProbe; set => TestSeams.FfmpegProbe = value; }
     internal OutputReportInputs CaptureCurrentOutputReportInputsForTesting(AnalysisRange range) =>
@@ -56,7 +56,7 @@ public partial class MainWindow : Window
         _outputState.ReportService.Reset();
         _outputState.ReportService.Dispose();
         _outputState.ReportService = replacement;
-        currentOutputReport = null;
+        _currentOutputReport = null;
     }
     private int outputVideoFrameCount => _outputPreview.Plan?.Estimate.OutputFrameCount ?? 0;
     private int outputVideoFrameRate => _outputPreview.Plan?.Identity.Settings.FrameRate ?? outputWorkspace.Settings.FrameRate;
@@ -181,14 +181,14 @@ public partial class MainWindow : Window
             SetBusy(true, "Rendering reported point PNG");
             var reportSnapshot = await GetOutputReportAsync(operation.ReportIdentity, cancellationToken);
             ThrowIfStaleOutputOperation(operation);
-            currentOutputReport = reportSnapshot.Report;
+            _currentOutputReport = reportSnapshot.Report;
             RefreshPointPlotPresentation();
-            await WriteCurrentPointPlotPreviewAsync(path, currentOutputReport, cancellationToken);
+            await WriteCurrentPointPlotPreviewAsync(path, _currentOutputReport, cancellationToken);
             ThrowIfStaleOutputOperation(operation);
             SetActualOutputSize(path);
             AnalysisOutputText.Text =
                 $"Reported point PNG · {path}\n{AnalysisPointPlotPreview.PointCount:N0} points · " +
-                $"range {currentOutputReport.Manifest.Range.StartLogicalIndex + 1:N0}-{currentOutputReport.Manifest.Range.EndLogicalIndex + 1:N0}";
+                $"range {_currentOutputReport.Manifest.Range.StartLogicalIndex + 1:N0}-{_currentOutputReport.Manifest.Range.EndLogicalIndex + 1:N0}";
             SessionStatusText.Text = "Reported point PNG exported";
         }
         catch (OperationCanceledException)
@@ -267,7 +267,7 @@ public partial class MainWindow : Window
             var reportSnapshot = await GetOutputReportAsync(operation.ReportIdentity, cancellationToken);
             ThrowIfStaleOutputOperation(operation);
             var report = reportSnapshot.Report;
-            currentOutputReport = report;
+            _currentOutputReport = report;
             RefreshHeatmapPresentation();
             await WriteCurrentHeatmapPreviewAsync(path, cancellationToken);
             ThrowIfStaleOutputOperation(operation);
@@ -681,7 +681,7 @@ public partial class MainWindow : Window
 
     private void ApplyOutputRangeFromControls()
     {
-        if (configuringOutputRange.IsActive || replaySession is not { Count: > 0 }) return;
+        if (_configuringOutputRange.IsActive || replaySession is not { Count: > 0 }) return;
         if (!int.TryParse(OutputRangeStartTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var start) ||
             !int.TryParse(OutputRangeEndTextBox.Text, NumberStyles.Integer, CultureInfo.InvariantCulture, out var end) ||
             start < 1 || end < start || end > replaySession.Count)
@@ -745,7 +745,7 @@ public partial class MainWindow : Window
     private void SynchronizeOutputRangeControls(AnalysisRange range)
     {
         if (OutputRangeStartTextBox is null || OutputRangeEndTextBox is null) return;
-        using (configuringOutputRange.Enter())
+        using (_configuringOutputRange.Enter())
         {
             OutputRangeStartTextBox.Text = (range.StartLogicalIndex + 1).ToString(CultureInfo.InvariantCulture);
             OutputRangeEndTextBox.Text = (range.EndLogicalIndex + 1).ToString(CultureInfo.InvariantCulture);
@@ -862,7 +862,7 @@ public partial class MainWindow : Window
                 {
                     var width = Math.Max(640, (int)Math.Ceiling(AnalysisHeatmapPreview.Bounds.Width));
                     var height = Math.Max(360, (int)Math.Ceiling(AnalysisHeatmapPreview.Bounds.Height));
-                    var samples = currentOutputReport?.Hotspot.SampleCount ?? 0;
+                    var samples = _currentOutputReport?.Hotspot.SampleCount ?? 0;
                     OutputInfoFormatText.Text = "PNG · heatmap";
                     OutputInfoResolutionText.Text = $"Preview · {width} × {height}";
                     OutputInfoSizeText.Text = FormatEstimatedRange(
@@ -884,9 +884,9 @@ public partial class MainWindow : Window
                 }
             case "package":
                 {
-                    var events = currentOutputReport?.Events.Count ?? 0;
+                    var events = _currentOutputReport?.Events.Count ?? 0;
                     var records = session?.Records.Count ?? 0;
-                    var diagnostics = currentOutputReport?.DiagnosticAggregates.Count ?? 0;
+                    var diagnostics = _currentOutputReport?.DiagnosticAggregates.Count ?? 0;
                     var centralEstimate = 24_000L + events * 720L + records * 132L + diagnostics * 1_600L;
                     OutputInfoFormatText.Text = "ZIP-ready · 9 files";
                     OutputInfoResolutionText.Text = $"Paint metadata · {settings.Width} × {settings.Height}";
@@ -1127,7 +1127,7 @@ public partial class MainWindow : Window
         catch (Exception exception) when (exception is InvalidOperationException or ArgumentException)
         {
             if (generation != _outputPreview.Generation) return;
-            currentOutputReport = null;
+            _currentOutputReport = null;
             _outputPreview.FailRequest(exception.Message);
             AnalysisSummaryText.Text = "Output preview unavailable";
             OutputHotspotText.Text = exception.Message;
@@ -1148,7 +1148,7 @@ public partial class MainWindow : Window
     private void ApplyOutputPreview(CaptureAnalysisReport report, ReplayOutputPreviewPlan? preview)
     {
         if (session is null || decodeConfiguration is null) return;
-        currentOutputReport = report;
+        _currentOutputReport = report;
         var range = report.Manifest.Range;
         var settings = outputWorkspace.Settings;
         var clockName = PreviewClockName(settings);
@@ -1177,7 +1177,7 @@ public partial class MainWindow : Window
 
     private void RefreshHeatmapPresentation()
     {
-        if (currentOutputReport is not { } report)
+        if (_currentOutputReport is not { } report)
         {
             AnalysisHeatmapPreview.Show(null);
             return;
@@ -1201,8 +1201,8 @@ public partial class MainWindow : Window
     {
         if (AnalysisPointPlotPreview is null) return;
         var settings = outputWorkspace.Settings;
-        AnalysisPointPlotPreview.Show(currentOutputReport, settings.Width, settings.Height);
-        if (currentOutputReport is not { } report)
+        AnalysisPointPlotPreview.Show(_currentOutputReport, settings.Width, settings.Height);
+        if (_currentOutputReport is not { } report)
         {
             OutputPointPlotText.Text = "Waiting for preview";
             PointPlotRangeText.Text = "Selected output range";
@@ -1414,7 +1414,7 @@ public partial class MainWindow : Window
         _outputState.PlanService.Invalidate();
         _outputState.ReportService.Reset();
         _outputPreview.ResetRequest();
-        currentOutputReport = null;
+        _currentOutputReport = null;
         AnalysisHeatmapPreview.Show(null);
         AnalysisPointPlotPreview.Show(null, outputWorkspace.Settings.Width, outputWorkspace.Settings.Height);
         ClearOutputVideoPreview();

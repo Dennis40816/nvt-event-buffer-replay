@@ -18,12 +18,12 @@ public partial class MainWindow
         new("0x97", "Desay two-transaction format", "0x97"),
     ];
 
-    private readonly EventSuppressionScope configuringCaptureSetup = new();
+    private readonly EventSuppressionScope _configuringCaptureSetup = new();
 
     private void ShowRegisterProfileInference(NvtRegisterProfileInferenceResult inference)
     {
         _captureWorkspace.Configure(inference);
-        using (configuringCaptureSetup.Enter())
+        using (_configuringCaptureSetup.Enter())
         {
             CaptureSetupEventVersionComboBox.SelectedItem = CurrentCaptureSetupVersion();
             CaptureSetupI2cAddressTextBox.Text = TargetI2cAddress.Format(targetI2cAddress);
@@ -159,7 +159,7 @@ public partial class MainWindow
             SelectRegisterProfileChoice(profileChoice.IcFamily);
         }
 
-        using (configuringEventVersion.Enter())
+        using (_configuringEventVersion.Enter())
         {
             EventVersionComboBox.SelectedIndex = Array.FindIndex(
                 CaptureSetupEventVersions,
@@ -219,17 +219,17 @@ public partial class MainWindow
                     ? "REVIEW"
                     : "OPTIONAL";
         if (!isDesay97) CaptureSetupPalmProfileComboBox.SelectedIndex = -1;
-        if (!configuringCaptureSetup.IsActive) UpdateCaptureSetupValidation();
+        if (!_configuringCaptureSetup.IsActive) UpdateCaptureSetupValidation();
     }
 
     private void CaptureSetupPalmProfileComboBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (!configuringCaptureSetup.IsActive) UpdateCaptureSetupValidation();
+        if (!_configuringCaptureSetup.IsActive) UpdateCaptureSetupValidation();
     }
 
     private void CaptureSetupRegisterProfileComboBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (!configuringCaptureSetup.IsActive) UpdateCaptureSetupValidation();
+        if (!_configuringCaptureSetup.IsActive) UpdateCaptureSetupValidation();
     }
 
     private void CaptureSetupI2cAddressTextBox_OnLostFocus(object? sender, RoutedEventArgs e)
@@ -248,7 +248,7 @@ public partial class MainWindow
         CaptureSetupTargetText.Text = $"I²C {TargetI2cAddress.Format(requested)}";
         var inference = NvtRegisterProfileInference.Infer(session.Records, requested);
         _captureWorkspace.Configure(inference);
-        using (configuringCaptureSetup.Enter())
+        using (_configuringCaptureSetup.Enter())
         {
             PresentCaptureSetupInference(inference, preserveSelectedProfile: false);
         }

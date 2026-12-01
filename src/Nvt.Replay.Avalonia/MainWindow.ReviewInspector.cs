@@ -23,14 +23,14 @@ public partial class MainWindow : Window
     private readonly InspectorLayoutState _inspectorLayout = new(); // UI thread only.
     private InspectorSelection? _inspectorSelection; // UI thread only.
     private RawRecordRow? expandedRawRow => allRawRows.FirstOrDefault(row => row.IsExpanded);
-    private readonly EventSuppressionScope synchronizingReviewSelection = new();
-    private readonly EventSuppressionScope synchronizingPaintMarkerSelection = new();
+    private readonly EventSuppressionScope _synchronizingReviewSelection = new();
+    private readonly EventSuppressionScope _synchronizingPaintMarkerSelection = new();
     private const double ExpandedReviewRailWidth = 260;
     private const double DefaultInspectorRailWidth = 286;
     private const double MinimumInspectorRailWidth = 280;
     private const double MaximumInspectorRailWidth = 420;
     private const double CollapsedInspectorRailWidth = 58;
-    private static readonly TimeSpan PlaybackDetailPresentationInterval = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan _playbackDetailPresentationInterval = TimeSpan.FromMilliseconds(100);
     private readonly DetailPresentationThrottle _detailThrottle = new();
     internal int DetailPresentationCount => _detailThrottle.Count;
     internal ReviewInspectorWorkspace? ReviewWorkspace => reviewWorkspace;
@@ -97,7 +97,7 @@ public partial class MainWindow : Window
 
     private void PaintMarkerListBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (synchronizingPaintMarkerSelection.IsActive ||
+        if (_synchronizingPaintMarkerSelection.IsActive ||
             PaintMarkerListBox.SelectedItem is not PaintMarkerRow row ||
             reviewWorkspace is null)
             return;
@@ -279,7 +279,7 @@ public partial class MainWindow : Window
 
     private void DiagnosticListBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (synchronizingReviewSelection.IsActive) return;
+        if (_synchronizingReviewSelection.IsActive) return;
         if (DiagnosticListBox.SelectedItem is not ReviewGroupRow row)
         {
             reviewWorkspace?.ClearFindingSelection();
@@ -362,7 +362,7 @@ public partial class MainWindow : Window
 
     private void ReviewOccurrenceComboBox_OnSelectionChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (synchronizingReviewSelection.IsActive || reviewWorkspace is null ||
+        if (_synchronizingReviewSelection.IsActive || reviewWorkspace is null ||
             ReviewOccurrenceComboBox.SelectedItem is not ReviewOccurrenceRow row)
             return;
         var occurrence = reviewWorkspace.SelectOccurrence(row.Number - 1);
@@ -446,7 +446,7 @@ public partial class MainWindow : Window
         var occurrences = group.Occurrences
             .Select((occurrence, index) => new ReviewOccurrenceRow(index + 1, occurrence))
             .ToArray();
-        using (synchronizingReviewSelection.Enter())
+        using (_synchronizingReviewSelection.Enter())
         {
             ReviewOccurrenceComboBox.ItemsSource = occurrences;
             ReviewOccurrenceComboBox.SelectedItem = occurrences.FirstOrDefault(row =>
@@ -499,7 +499,7 @@ public partial class MainWindow : Window
             ClearReviewSelectionPresentation();
             return;
         }
-        using (synchronizingReviewSelection.Enter())
+        using (_synchronizingReviewSelection.Enter())
         {
             DiagnosticListBox.SelectedItem = row;
             if (scrollIntoView) DiagnosticListBox.ScrollIntoView(row);
@@ -588,7 +588,7 @@ public partial class MainWindow : Window
     private void RefreshReviewQueue()
     {
         var rows = reviewWorkspace?.VisibleGroups.Select(group => new ReviewGroupRow(group)).ToArray() ?? [];
-        using (synchronizingReviewSelection.Enter())
+        using (_synchronizingReviewSelection.Enter())
         {
             DiagnosticListBox.ItemsSource = rows;
             var selected = reviewWorkspace?.SelectedFindingGroupId is { } groupId
@@ -624,7 +624,7 @@ public partial class MainWindow : Window
             })
             .ToArray() ?? [];
 
-        using (synchronizingPaintMarkerSelection.Enter())
+        using (_synchronizingPaintMarkerSelection.Enter())
         {
             PaintMarkerListBox.ItemsSource = markerRows;
             PaintMarkerListBox.SelectedItem = reviewWorkspace?.SelectedMarkerId is { } markerId
@@ -961,7 +961,7 @@ public partial class MainWindow : Window
     private bool ShouldPresentPlaybackDetails()
     {
         if (!InspectorRailBorder.IsVisible || _inspectorLayout.InspectorRail.Collapsed) return false;
-        return _detailThrottle.TryAcquire(PlaybackDetailPresentationInterval);
+        return _detailThrottle.TryAcquire(_playbackDetailPresentationInterval);
     }
 
     private void PresentReplayDetails(ITouchReplaySnapshot snapshot)

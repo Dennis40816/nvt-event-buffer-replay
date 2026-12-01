@@ -36,7 +36,7 @@ public partial class MainWindow : Window
     private ReplayDecodeConfiguration? decodeConfiguration => _captureWorkspace.Replay?.Configuration;
     private ReviewInspectorWorkspace? reviewWorkspace => _captureWorkspace.Capture?.Review;
     private readonly CaptureDecodeController captureDecodeController = new();
-    private readonly EventSuppressionScope configuringEventVersion = new();
+    private readonly EventSuppressionScope _configuringEventVersion = new();
     private readonly EventSuppressionScope configuringSourceChoice = new();
     private readonly EventSuppressionScope configuringRegisterProfile = new();
     private NvtRegisterProfileInferenceResult? pendingRegisterProfileInference => _captureWorkspace.PendingConfiguration;
@@ -259,7 +259,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        using (configuringEventVersion.Enter())
+        using (_configuringEventVersion.Enter())
         {
             EventVersionComboBox.SelectedIndex = versionIndex;
         }
@@ -494,7 +494,7 @@ public partial class MainWindow : Window
                     : $"0x97 pending · {ActiveDecodeContext()} · select Standard or Benz Palm."
                 : "Version confirmed · decoding automatically; source detection did not infer it.";
         }
-        if (!configuringEventVersion.IsActive && session is not null && !isDesay97 &&
+        if (!_configuringEventVersion.IsActive && session is not null && !isDesay97 &&
             comboBox is { SelectedIndex: >= 0, IsDropDownOpen: false } &&
             !SelectedDecodeConfigurationMatchesActive())
             await _replayShell.ExecuteAsync(_replayShell.DecodeCommand);
@@ -880,7 +880,7 @@ public partial class MainWindow : Window
         LoadReviewButton.IsEnabled = false;
         ExportSelectedOutputButton.IsEnabled = false;
         AnalysisTab.IsEnabled = false;
-        currentOutputReport = null;
+        _currentOutputReport = null;
         _outputState.RangeUserDefined = false;
         InitializeOutputRange();
         ClearOutputVideoPreview();
@@ -913,7 +913,7 @@ public partial class MainWindow : Window
         PaintSurface.Fit();
         PaintZoomText.Text = "100%";
         PaintZoomHintBorder.IsVisible = false;
-        using (synchronizingPaintControls.Enter())
+        using (_synchronizingPaintControls.Enter())
         {
             PaintModeComboBox.SelectedIndex = 0;
             TrailModeComboBox.SelectedIndex = 1;

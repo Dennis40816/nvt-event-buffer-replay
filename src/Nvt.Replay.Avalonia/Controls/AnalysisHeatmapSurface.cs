@@ -29,7 +29,7 @@ public sealed record HeatmapHoverCell(
 /// <summary>Renders a coordinate sample heatmap with count labels, a color scale, and hover details.</summary>
 public sealed class AnalysisHeatmapSurface : Control
 {
-    private static readonly (double Stop, Color Color)[] Palette =
+    private static readonly (double Stop, Color Color)[] _palette =
     [
         (0.00, Color.Parse("#2444A7")),
         (0.25, Color.Parse("#00A6CA")),
@@ -37,9 +37,9 @@ public sealed class AnalysisHeatmapSurface : Control
         (0.75, Color.Parse("#F3DC45")),
         (1.00, Color.Parse("#E43D30")),
     ];
-    private static readonly IBrush DarkLabelBrush = new SolidColorBrush(Color.Parse("#071014"));
-    private static readonly IBrush LightLabelBrush = new SolidColorBrush(Colors.White);
-    private static readonly LinearGradientBrush ColorBarBrush = CreateColorBarBrush();
+    private static readonly IBrush _darkLabelBrush = new SolidColorBrush(Color.Parse("#071014"));
+    private static readonly IBrush _lightLabelBrush = new SolidColorBrush(Colors.White);
+    private static readonly LinearGradientBrush _colorBarBrush = CreateColorBarBrush();
 
     /// <summary>Identifies the styled property that stores the surface's accent brush.</summary>
     public static readonly StyledProperty<IBrush?> AccentBrushProperty =
@@ -57,8 +57,8 @@ public sealed class AnalysisHeatmapSurface : Control
     public static readonly StyledProperty<IBrush?> ToolTipBorderBrushProperty =
         AvaloniaProperty.Register<AnalysisHeatmapSurface, IBrush?>(nameof(ToolTipBorderBrush));
 
-    private AnalysisHotspot? hotspot;
-    private HeatmapHoverCell? hoveredCell;
+    private AnalysisHotspot? _hotspot;
+    private HeatmapHoverCell? _hoveredCell;
 
     /// <summary>Gets or sets the accent brush stored for this surface.</summary>
     public IBrush? AccentBrush { get => GetValue(AccentBrushProperty); set => SetValue(AccentBrushProperty, value); }
@@ -82,7 +82,7 @@ public sealed class AnalysisHeatmapSurface : Control
     /// <summary>Gets the largest sample count among visible cells, or zero when none are visible.</summary>
     public int PeakCount { get; private set; }
     /// <summary>Gets the current hovered cell details, or null when no visible cell is hovered.</summary>
-    public HeatmapHoverCell? HoveredCell => hoveredCell;
+    public HeatmapHoverCell? HoveredCell => _hoveredCell;
 
     /// <summary>Creates a heatmap surface with a crosshair cursor.</summary>
     public AnalysisHeatmapSurface()
@@ -93,22 +93,22 @@ public sealed class AnalysisHeatmapSurface : Control
     /// <summary>Sets the heatmap data and display thresholds, updates visible counts, and clears the hover state.</summary>
     public void Show(AnalysisHotspot? value, int minimumCount = 1, double labelThresholdRatio = 0.65)
     {
-        hotspot = value;
+        _hotspot = value;
         MinimumCount = Math.Max(1, minimumCount);
         LabelThresholdRatio = Math.Clamp(labelThresholdRatio, 0, 1);
         var visible = value?.Counts.Where(count => count >= MinimumCount).ToArray() ?? [];
         VisibleSampleCount = visible.Sum();
         VisibleCellCount = visible.Length;
         PeakCount = visible.DefaultIfEmpty().Max();
-        hoveredCell = null;
+        _hoveredCell = null;
         InvalidateVisual();
     }
 
     /// <summary>Clears the hovered cell and requests a redraw when a cell was hovered.</summary>
     public void ClearHover()
     {
-        if (hoveredCell is null) return;
-        hoveredCell = null;
+        if (_hoveredCell is null) return;
+        _hoveredCell = null;
         InvalidateVisual();
     }
 
@@ -123,7 +123,7 @@ public sealed class AnalysisHeatmapSurface : Control
         context.DrawRectangle(null, new Pen(GridBrush, 1), plot);
         DrawGuideLines(context, plot);
 
-        if (hotspot is not { SampleCount: > 0 } data || data.Counts.Count == 0)
+        if (_hotspot is not { SampleCount: > 0 } data || data.Counts.Count == 0)
         {
             DrawText(context, "No coordinate samples in range", new Point(plot.X + 12, plot.Y + 12), 13, FontWeight.Medium);
             return;
@@ -167,7 +167,7 @@ public sealed class AnalysisHeatmapSurface : Control
 
         DrawAxes(context, plot, data);
         DrawColorBar(context, plot, PeakCount);
-        if (hoveredCell is { } hover)
+        if (_hoveredCell is { } hover)
             DrawHoverCard(context, plot, hover);
     }
 
@@ -175,7 +175,7 @@ public sealed class AnalysisHeatmapSurface : Control
     protected override void OnPointerMoved(PointerEventArgs e)
     {
         base.OnPointerMoved(e);
-        var data = hotspot;
+        var data = _hotspot;
         if (data is null || data.Counts.Count == 0)
         {
             ClearHover();
@@ -208,8 +208,8 @@ public sealed class AnalysisHeatmapSurface : Control
             data.Transform.MinimumX + ((data.Transform.MaximumX - data.Transform.MinimumX) * (column + 1) / data.Columns),
             data.Transform.MinimumY + ((data.Transform.MaximumY - data.Transform.MinimumY) * row / data.Rows),
             data.Transform.MinimumY + ((data.Transform.MaximumY - data.Transform.MinimumY) * (row + 1) / data.Rows));
-        if (Equals(hoveredCell, next)) return;
-        hoveredCell = next;
+        if (Equals(_hoveredCell, next)) return;
+        _hoveredCell = next;
         InvalidateVisual();
     }
 
@@ -224,18 +224,18 @@ public sealed class AnalysisHeatmapSurface : Control
     public static Color ColorAt(double normalized)
     {
         var value = Math.Clamp(normalized, 0, 1);
-        for (var index = 1; index < Palette.Length; index++)
+        for (var index = 1; index < _palette.Length; index++)
         {
-            if (value > Palette[index].Stop) continue;
-            var previous = Palette[index - 1];
-            var next = Palette[index];
+            if (value > _palette[index].Stop) continue;
+            var previous = _palette[index - 1];
+            var next = _palette[index];
             var fraction = (value - previous.Stop) / (next.Stop - previous.Stop);
             return Color.FromRgb(
                 Lerp(previous.Color.R, next.Color.R, fraction),
                 Lerp(previous.Color.G, next.Color.G, fraction),
                 Lerp(previous.Color.B, next.Color.B, fraction));
         }
-        return Palette[^1].Color;
+        return _palette[^1].Color;
     }
 
     private static byte Lerp(byte start, byte end, double fraction) =>
@@ -276,7 +276,7 @@ public sealed class AnalysisHeatmapSurface : Control
     {
         var barHeight = Math.Max(60, plot.Height - 54);
         var bar = new Rect(plot.Right + 30, plot.Y + 27, 15, barHeight);
-        IBrush scaleBrush = peak <= MinimumCount ? new SolidColorBrush(ColorAt(1)) : ColorBarBrush;
+        IBrush scaleBrush = peak <= MinimumCount ? new SolidColorBrush(ColorAt(1)) : _colorBarBrush;
         context.DrawRectangle(scaleBrush, new Pen(GridBrush, 1), bar, 2, 2);
         DrawText(context, "PEAK", new Point(bar.X - 3, bar.Y - 22), 10.5, FontWeight.SemiBold);
         DrawText(context, peak.ToString("N0", CultureInfo.InvariantCulture), new Point(bar.Right + 8, bar.Y - 5), 11.5, FontWeight.SemiBold);
@@ -294,7 +294,7 @@ public sealed class AnalysisHeatmapSurface : Control
             FlowDirection.LeftToRight,
             new Typeface("Cascadia Mono", FontStyle.Normal, FontWeight.Bold),
             11,
-            colorRatio is >= 0.56 and <= 0.88 ? DarkLabelBrush : LightLabelBrush);
+            colorRatio is >= 0.56 and <= 0.88 ? _darkLabelBrush : _lightLabelBrush);
         context.DrawText(text, new Point(center.X - (text.Width / 2), center.Y - (text.Height / 2)));
     }
 
@@ -306,8 +306,8 @@ public sealed class AnalysisHeatmapSurface : Control
         var second = Text(line2, 11.5, FontWeight.Medium, TextBrush);
         var width = Math.Max(first.Width, second.Width) + 22;
         var height = first.Height + second.Height + 15;
-        var cellCenterX = plot.X + ((hover.Column + 0.5) * plot.Width / Math.Max(1, hotspot!.Columns));
-        var cellCenterY = plot.Y + ((hover.Row + 0.5) * plot.Height / Math.Max(1, hotspot.Rows));
+        var cellCenterX = plot.X + ((hover.Column + 0.5) * plot.Width / Math.Max(1, _hotspot!.Columns));
+        var cellCenterY = plot.Y + ((hover.Row + 0.5) * plot.Height / Math.Max(1, _hotspot.Rows));
         var x = cellCenterX + 18;
         if (x + width > plot.Right) x = cellCenterX - width - 18;
         var y = Math.Clamp(cellCenterY - (height / 2), plot.Y + 4, plot.Bottom - height - 4);
@@ -336,7 +336,7 @@ public sealed class AnalysisHeatmapSurface : Control
             StartPoint = new RelativePoint(0.5, 1, RelativeUnit.Relative),
             EndPoint = new RelativePoint(0.5, 0, RelativeUnit.Relative),
         };
-        foreach (var (stop, color) in Palette)
+        foreach (var (stop, color) in _palette)
             result.GradientStops.Add(new GradientStop(color, stop));
         return result;
     }

@@ -33,7 +33,7 @@ public partial class MainWindow : Window
 
     private readonly EventSuppressionScope synchronizingSelection = new();
 
-    private readonly EventSuppressionScope synchronizingLoopControls = new();
+    private readonly EventSuppressionScope _synchronizingLoopControls = new();
 
     private readonly SeekCoalescer _continuousSeek = new();
 
@@ -437,7 +437,7 @@ public partial class MainWindow : Window
 
     private void LoopToggleButton_OnIsCheckedChanged(object? sender, RoutedEventArgs e)
     {
-        if (synchronizingLoopControls.IsActive || ReplayTimelineSurface is null) return;
+        if (_synchronizingLoopControls.IsActive || ReplayTimelineSurface is null) return;
         var enabled = LoopToggleButton.IsChecked == true;
         var nextStart = loopIn;
         var nextEnd = loopOut;
@@ -468,7 +468,7 @@ public partial class MainWindow : Window
         var enabled = start is not null && end is not null;
         ApplyLoopConfiguration(enabled || loopEnabled, start, end);
         if (!enabled) return;
-        using (synchronizingLoopControls.Enter())
+        using (_synchronizingLoopControls.Enter())
         {
             LoopToggleButton.IsChecked = true;
         }

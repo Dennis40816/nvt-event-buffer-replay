@@ -46,7 +46,7 @@ public sealed record RegisterProfileChoice(string Label, string? IcFamily)
 /// <summary>Exposes a source record and its register interpretation for raw-record display and search.</summary>
 public sealed class RawRecordRow : INotifyPropertyChanged
 {
-    private bool isExpanded;
+    private bool _isExpanded;
 
     /// <summary>Creates a display row for a source record with optional register activity and annotation.</summary>
     public RawRecordRow(
@@ -74,11 +74,11 @@ public sealed class RawRecordRow : INotifyPropertyChanged
     /// <summary>Gets whether the row's detailed view is expanded.</summary>
     public bool IsExpanded
     {
-        get => isExpanded;
+        get => _isExpanded;
         private set
         {
-            if (isExpanded == value) return;
-            isExpanded = value;
+            if (_isExpanded == value) return;
+            _isExpanded = value;
             OnPropertyChanged();
         }
     }

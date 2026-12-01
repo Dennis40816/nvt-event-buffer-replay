@@ -171,7 +171,7 @@ public class TouchReplaySession<TFrame> : ITouchReplaySession
 {
     private readonly IReadOnlyList<TFrame> _frames;
     private readonly IReadOnlyList<TouchReplayFrameProjection> projections;
-    private readonly IReadOnlyList<ReplayTimelineEntry> _timeline;
+    private readonly ReplayTimelineEntry[] _timeline;
     private readonly SortedDictionary<int, HostCheckpoint> _checkpoints = [];
     private readonly TouchReplayOptions _options;
 
@@ -321,7 +321,7 @@ public class TouchReplaySession<TFrame> : ITouchReplaySession
             projection.HostStateEligible);
     }
 
-    private static IReadOnlyList<ReplayTimelineEntry> BuildTimeline(
+    private static ReplayTimelineEntry[] BuildTimeline(
         IReadOnlyList<TouchReplayFrameProjection> frames,
         TimeSpan frameInterval,
         TouchReplayOptions options)

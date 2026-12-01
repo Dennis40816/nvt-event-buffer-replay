@@ -3,22 +3,22 @@ namespace Nvt.Replay.Avalonia;
 // UI-thread only; each Enter token must be disposed once, normally by using.
 internal sealed class EventSuppressionScope
 {
-    private int depth;
+    private int _depth;
 
-    public bool IsActive => depth > 0;
+    public bool IsActive => _depth > 0;
 
     public Scope Enter()
     {
-        depth++;
+        _depth++;
         return new Scope(this);
     }
 
     public readonly struct Scope : IDisposable
     {
-        private readonly EventSuppressionScope owner;
+        private readonly EventSuppressionScope _owner;
 
-        internal Scope(EventSuppressionScope owner) => this.owner = owner;
+        internal Scope(EventSuppressionScope owner) => this._owner = owner;
 
-        public void Dispose() => owner.depth--;
+        public void Dispose() => _owner._depth--;
     }
 }
