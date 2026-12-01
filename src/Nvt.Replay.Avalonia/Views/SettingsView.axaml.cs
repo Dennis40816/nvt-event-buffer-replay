@@ -16,7 +16,7 @@ public sealed record ReplayPlaybackPreferences(
 /// <summary>Displays application settings and raises requests for preference changes.</summary>
 public partial class SettingsView : UserControl
 {
-    private bool synchronizingPlaybackPreferences;
+    private bool _synchronizingPlaybackPreferences;
 
     /// <summary>Initializes the settings controls and displays the available shortcut modules.</summary>
     public SettingsView()
@@ -41,7 +41,7 @@ public partial class SettingsView : UserControl
     /// <summary>Updates the playback pause checkboxes without raising the preference change event.</summary>
     public void SetPlaybackPreferences(ReplayPlaybackPreferences preferences)
     {
-        synchronizingPlaybackPreferences = true;
+        _synchronizingPlaybackPreferences = true;
         try
         {
             PauseOnAlarmCheckBox.IsChecked = preferences.PauseOnAlarmOrQaFail;
@@ -50,7 +50,7 @@ public partial class SettingsView : UserControl
         }
         finally
         {
-            synchronizingPlaybackPreferences = false;
+            _synchronizingPlaybackPreferences = false;
         }
     }
 
@@ -65,7 +65,7 @@ public partial class SettingsView : UserControl
 
     private void PlaybackOption_OnChanged(object? sender, RoutedEventArgs e)
     {
-        if (!synchronizingPlaybackPreferences)
+        if (!_synchronizingPlaybackPreferences)
             PlaybackPreferencesChanged?.Invoke(this, PlaybackPreferences);
     }
 

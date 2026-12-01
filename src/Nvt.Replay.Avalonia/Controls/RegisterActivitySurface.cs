@@ -32,10 +32,10 @@ public sealed class RegisterActivitySurface : Control
     public static readonly StyledProperty<IBrush?> SelectionBrushProperty =
         AvaloniaProperty.Register<RegisterActivitySurface, IBrush?>(nameof(SelectionBrush));
 
-    private IReadOnlyList<RegisterActivityEntry> activities = [];
-    private long minimumIndex;
-    private long maximumIndex = 1;
-    private string? selectedStableId;
+    private IReadOnlyList<RegisterActivityEntry> _activities = [];
+    private long _minimumIndex;
+    private long _maximumIndex = 1;
+    private string? _selectedStableId;
 
     /// <summary>Occurs when a left click selects the nearest register activity.</summary>
     public event EventHandler<RegisterActivitySelectedEventArgs>? ActivitySelected;
@@ -58,16 +58,16 @@ public sealed class RegisterActivitySurface : Control
     /// <summary>Sets the register activities and source record index range, then requests a redraw.</summary>
     public void SetActivities(IReadOnlyList<RegisterActivityEntry> value, long minRecordIndex, long maxRecordIndex)
     {
-        activities = value;
-        minimumIndex = minRecordIndex;
-        maximumIndex = Math.Max(minRecordIndex + 1, maxRecordIndex);
+        _activities = value;
+        _minimumIndex = minRecordIndex;
+        _maximumIndex = Math.Max(minRecordIndex + 1, maxRecordIndex);
         InvalidateVisual();
     }
 
     /// <summary>Sets the stable identifier of the selected source record and requests a redraw.</summary>
     public void SetSelected(string? stableId)
     {
-        selectedStableId = stableId;
+        _selectedStableId = stableId;
         InvalidateVisual();
     }
 
@@ -79,10 +79,10 @@ public sealed class RegisterActivitySurface : Control
         const double inset = 10;
         var y = Bounds.Height / 2;
         context.DrawLine(new Pen(TrackBrush, 1), new Point(inset, y), new Point(Bounds.Width - inset, y));
-        foreach (var activity in activities)
+        foreach (var activity in _activities)
         {
             var x = PositionFor(activity.Record.Index, inset);
-            var selected = activity.Record.StableId == selectedStableId;
+            var selected = activity.Record.StableId == _selectedStableId;
             var brush = selected ? SelectionBrush : BrushFor(activity.Kind);
             var halfHeight = selected ? 8d : activity.Kind is RegisterActivityKind.Reset or RegisterActivityKind.Command or RegisterActivityKind.PageSwitch ? 6d : 4d;
             context.DrawLine(new Pen(brush, selected ? 2.5 : 1.5), new Point(x, y - halfHeight), new Point(x, y + halfHeight));
@@ -93,12 +93,12 @@ public sealed class RegisterActivitySurface : Control
     protected override void OnPointerPressed(PointerPressedEventArgs e)
     {
         base.OnPointerPressed(e);
-        if (!IsEnabled || activities.Count == 0 || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        if (!IsEnabled || _activities.Count == 0 || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
         const double inset = 10;
         var x = e.GetPosition(this).X;
-        var nearest = activities.MinBy(activity => Math.Abs(PositionFor(activity.Record.Index, inset) - x));
+        var nearest = _activities.MinBy(activity => Math.Abs(PositionFor(activity.Record.Index, inset) - x));
         if (nearest is null) return;
-        selectedStableId = nearest.Record.StableId;
+        _selectedStableId = nearest.Record.StableId;
         ActivitySelected?.Invoke(this, new RegisterActivitySelectedEventArgs(nearest.Record));
         InvalidateVisual();
         e.Handled = true;
@@ -107,7 +107,7 @@ public sealed class RegisterActivitySurface : Control
     private double PositionFor(long index, double inset)
     {
         var width = Math.Max(1, Bounds.Width - (inset * 2));
-        var fraction = Math.Clamp((index - minimumIndex) / (double)(maximumIndex - minimumIndex), 0, 1);
+        var fraction = Math.Clamp((index - _minimumIndex) / (double)(_maximumIndex - _minimumIndex), 0, 1);
         return inset + (width * fraction);
     }
 

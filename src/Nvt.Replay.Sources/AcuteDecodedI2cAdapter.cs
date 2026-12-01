@@ -8,6 +8,8 @@ namespace Nvt.Replay.Sources;
 /// <summary>Converts Acute row-per-transaction I2C reports into source records.</summary>
 public sealed partial class AcuteDecodedI2cAdapter : ISourceAdapter
 {
+    private static readonly char[] _candidateDelimiters = [',', '\t', ';'];
+
     /// <inheritdoc />
     public string Id => "acute-decoded-i2c";
     /// <inheritdoc />
@@ -211,7 +213,7 @@ public sealed partial class AcuteDecodedI2cAdapter : ISourceAdapter
     }
 
     private static IEnumerable<char> CandidateDelimiters(string line, string extension) =>
-        new[] { ',', '\t', ';' }
+        _candidateDelimiters
             .OrderByDescending(delimiter => line.Count(character => character == delimiter))
             .ThenBy(delimiter => delimiter == (extension.Equals(".csv", StringComparison.OrdinalIgnoreCase) ? ',' : '\t') ? 0 : 1);
 

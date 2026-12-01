@@ -14,10 +14,10 @@ namespace Nvt.Replay.Avalonia.Controls;
 /// <summary>Draws one replay scene with its trails, legend and label layout, and handles zoom and pan.</summary>
 public sealed class ReplayPaintSurface : Control
 {
-    private static readonly Cursor PanCursor = new(StandardCursorType.SizeAll);
-    private static readonly PaintPalette DarkPalette = PaintPalette.From(ReplayVisualStyle.Dark);
-    private static readonly PaintPalette LightPalette = PaintPalette.From(ReplayVisualStyle.Light);
-    private PaintPalette Palette => ActualThemeVariant == ThemeVariant.Light ? LightPalette : DarkPalette;
+    private static readonly Cursor _panCursor = new(StandardCursorType.SizeAll);
+    private static readonly PaintPalette _darkPalette = PaintPalette.From(ReplayVisualStyle.Dark);
+    private static readonly PaintPalette _lightPalette = PaintPalette.From(ReplayVisualStyle.Light);
+    private PaintPalette Palette => ActualThemeVariant == ThemeVariant.Light ? _lightPalette : _darkPalette;
     private IBrush StageBrush => Palette.Stage;
     private IBrush SurfaceBrush => Palette.Surface;
     private IBrush GridBrush => Palette.Grid;
@@ -32,17 +32,17 @@ public sealed class ReplayPaintSurface : Control
     private IBrush PalmBrush => Palette.Palm;
     private IBrush AlarmBrush => Palette.Alarm;
     private IBrush InvalidBrush => Palette.Invalid;
-    private ReplayScene? scene;
+    private ReplayScene? _scene;
     private readonly LoopCrossfadeState _crossfade;
-    private readonly ReplayTrailBatchCache trailBatchCache = new();
-    private readonly Dictionary<int, ReplayLabelAnchor> labelAnchors = [];
-    private bool labelAnchorsAdvancedForScene;
-    private IReadOnlyList<ReplayTrailDrawBatch> sceneTrailBatches = [];
-    private readonly DispatcherTimer loopCrossfadeTimer;
-    private double zoomFactor = 1;
-    private Vector viewportOffset;
-    private bool strongGrid;
-    private byte? highlightedContactId;
+    private readonly ReplayTrailBatchCache _trailBatchCache = new();
+    private readonly Dictionary<int, ReplayLabelAnchor> _labelAnchors = [];
+    private bool _labelAnchorsAdvancedForScene;
+    private IReadOnlyList<ReplayTrailDrawBatch> _sceneTrailBatches = [];
+    private readonly DispatcherTimer _loopCrossfadeTimer;
+    private double _zoomFactor = 1;
+    private Vector _viewportOffset;
+    private bool _strongGrid;
+    private byte? _highlightedContactId;
     private readonly PaintOverlayState _overlay = new();
     private readonly PanGesture _pan = new();
     private readonly ReplayLegendPainter _legendPainter;
@@ -50,11 +50,11 @@ public sealed class ReplayPaintSurface : Control
     /// <summary>Gets which contacts the surface draws: the host state, the reported frame, or both for comparison.</summary>
     public ReplayRenderMode Mode { get; private set; } = ReplayRenderMode.HostState;
     /// <summary>Gets the current zoom factor. 1 is the fitted view.</summary>
-    public double ZoomFactor => zoomFactor;
+    public double ZoomFactor => _zoomFactor;
     /// <summary>Gets the id of the contact drawn highlighted, or <see langword="null"/> when none is.</summary>
-    public byte? HighlightedContactId => highlightedContactId;
+    public byte? HighlightedContactId => _highlightedContactId;
     /// <summary>Gets whether the grid is drawn with the stronger line style.</summary>
-    public bool StrongGrid => strongGrid;
+    public bool StrongGrid => _strongGrid;
     /// <summary>Whether the legend is shown.</summary>
     public bool LegendVisible => _overlay.LegendVisible;
     /// <summary>Whether the legend shows only the one-line contact summary.</summary>
@@ -65,8 +65,8 @@ public sealed class ReplayPaintSurface : Control
     public bool TrailLinesVisible => _overlay.TrailLinesVisible;
     /// <summary>Whether contact trails are drawn as points.</summary>
     public bool TrailPointsVisible => _overlay.TrailPointsVisible;
-    internal int CachedTrailBatchCount => trailBatchCache.Count;
-    internal ReplayScene? CurrentScene => scene;
+    internal int CachedTrailBatchCount => _trailBatchCache.Count;
+    internal ReplayScene? CurrentScene => _scene;
     internal int ScenePresentationCount { get; private set; }
     internal int FitCount { get; private set; }
     /// <summary>Raised when the zoom factor changes, and when a fit resets it.</summary>
@@ -77,8 +77,8 @@ public sealed class ReplayPaintSurface : Control
     /// <summary>Highlights the contact with the given id, or clears the highlight when the id is <see langword="null"/>.</summary>
     public void SetHighlightedContact(byte? contactId)
     {
-        if (highlightedContactId == contactId) return;
-        highlightedContactId = contactId;
+        if (_highlightedContactId == contactId) return;
+        _highlightedContactId = contactId;
         InvalidateVisual();
     }
 
@@ -89,14 +89,14 @@ public sealed class ReplayPaintSurface : Control
     {
         _crossfade = new LoopCrossfadeState(readTimestamp);
         _legendPainter = new ReplayLegendPainter(_overlay);
-        SizeChanged += (_, _) => { if (scene is not null && !labelAnchorsAdvancedForScene) AdvanceLabelAnchors(scene); };
-        loopCrossfadeTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
-        loopCrossfadeTimer.Tick += (_, _) =>
+        SizeChanged += (_, _) => { if (_scene is not null && !_labelAnchorsAdvancedForScene) AdvanceLabelAnchors(_scene); };
+        _loopCrossfadeTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+        _loopCrossfadeTimer.Tick += (_, _) =>
         {
             if (LoopCrossfadeProgress() >= 1)
             {
                 _crossfade.End();
-                loopCrossfadeTimer.Stop();
+                _loopCrossfadeTimer.Stop();
             }
             InvalidateVisual();
         };
@@ -107,9 +107,9 @@ public sealed class ReplayPaintSurface : Control
     {
         if (Mode == mode) return;
         Mode = mode;
-        labelAnchors.Clear();
-        labelAnchorsAdvancedForScene = false;
-        if (scene is not null) AdvanceLabelAnchors(scene);
+        _labelAnchors.Clear();
+        _labelAnchorsAdvancedForScene = false;
+        if (_scene is not null) AdvanceLabelAnchors(_scene);
         InvalidateVisual();
     }
 
@@ -126,26 +126,26 @@ public sealed class ReplayPaintSurface : Control
     public void Show(ReplayScene value, bool crossfade = false)
     {
         ScenePresentationCount++;
-        if (crossfade && scene is not null)
+        if (crossfade && _scene is not null)
         {
-            _crossfade.Begin(scene, sceneTrailBatches);
-            loopCrossfadeTimer.Start();
+            _crossfade.Begin(_scene, _sceneTrailBatches);
+            _loopCrossfadeTimer.Start();
         }
         else
         {
             _crossfade.End();
         }
-        scene = value;
-        labelAnchorsAdvancedForScene = false;
+        _scene = value;
+        _labelAnchorsAdvancedForScene = false;
         uint activeIds = 0;
         foreach (var contact in value.ReportedContacts)
             if (contact.Id <= 10) activeIds |= 1u << contact.Id;
         foreach (var contact in value.HostContacts)
             if (contact.Id <= 10) activeIds |= 1u << contact.Id;
         for (var id = 1; id <= 10; id++)
-            if ((activeIds & (1u << id)) == 0) labelAnchors.Remove(id);
-        sceneTrailBatches = trailBatchCache.Build(value);
-        viewportOffset = ClampViewportOffset(viewportOffset, value.ViewExtent, zoomFactor);
+            if ((activeIds & (1u << id)) == 0) _labelAnchors.Remove(id);
+        _sceneTrailBatches = _trailBatchCache.Build(value);
+        _viewportOffset = ClampViewportOffset(_viewportOffset, value.ViewExtent, _zoomFactor);
         AdvanceLabelAnchors(value);
         UpdatePanCursor();
         InvalidateVisual();
@@ -156,25 +156,25 @@ public sealed class ReplayPaintSurface : Control
         if (Bounds.Width <= 0 || Bounds.Height <= 0) return;
         var bounds = new Rect(Bounds.Size);
         var placements = PlaceSceneLabels(
-            BuildViewport(bounds, value.ViewExtent, zoomFactor, viewportOffset),
+            BuildViewport(bounds, value.ViewExtent, _zoomFactor, _viewportOffset),
             BuildAvailableBounds(bounds),
             value).Placements;
         foreach (var placement in placements)
-            labelAnchors[placement.Key] = placement.Anchor;
-        labelAnchorsAdvancedForScene = true;
+            _labelAnchors[placement.Key] = placement.Anchor;
+        _labelAnchorsAdvancedForScene = true;
     }
 
     /// <summary>Drops the scene, the trail cache and the label anchors, ends any pan and clears the hover.</summary>
     public void Clear()
     {
-        scene = null;
+        _scene = null;
         _crossfade.End();
-        sceneTrailBatches = [];
-        trailBatchCache.Clear();
-        labelAnchors.Clear();
-        labelAnchorsAdvancedForScene = false;
-        highlightedContactId = null;
-        loopCrossfadeTimer.Stop();
+        _sceneTrailBatches = [];
+        _trailBatchCache.Clear();
+        _labelAnchors.Clear();
+        _labelAnchorsAdvancedForScene = false;
+        _highlightedContactId = null;
+        _loopCrossfadeTimer.Stop();
         EndPan(releaseCapture: true);
         _overlay.ClearHit();
         UpdatePanCursor();
@@ -182,25 +182,25 @@ public sealed class ReplayPaintSurface : Control
     }
 
     /// <summary>Zooms in by a factor of 1.25, up to a zoom factor of 8.</summary>
-    public void ZoomIn() => SetZoom(zoomFactor * 1.25);
+    public void ZoomIn() => SetZoom(_zoomFactor * 1.25);
 
     /// <summary>Zooms out by a factor of 1.25, down to a zoom factor of 0.5.</summary>
-    public void ZoomOut() => SetZoom(zoomFactor / 1.25);
+    public void ZoomOut() => SetZoom(_zoomFactor / 1.25);
 
     /// <summary>Resets the zoom factor to 1, clears the pan offset and ends any pan in progress.</summary>
     public void Fit()
     {
         FitCount++;
         EndPan(releaseCapture: true);
-        viewportOffset = default;
+        _viewportOffset = default;
         SetZoom(1, force: true);
     }
 
     /// <summary>Switches the grid between the normal and the stronger line style.</summary>
     public void SetStrongGrid(bool value)
     {
-        if (strongGrid == value) return;
-        strongGrid = value;
+        if (_strongGrid == value) return;
+        _strongGrid = value;
         InvalidateVisual();
     }
 
@@ -234,27 +234,27 @@ public sealed class ReplayPaintSurface : Control
     private void SetZoom(double value, Point? anchor = null, bool force = false)
     {
         var nextZoom = Math.Clamp(value, 0.5, 8);
-        if (!force && Math.Abs(nextZoom - zoomFactor) < 0.001) return;
+        if (!force && Math.Abs(nextZoom - _zoomFactor) < 0.001) return;
 
-        if (anchor is { } pointer && scene is not null && Bounds.Width > 0 && Bounds.Height > 0)
+        if (anchor is { } pointer && _scene is not null && Bounds.Width > 0 && Bounds.Height > 0)
         {
-            var oldViewport = BuildViewport(new Rect(Bounds.Size), scene.ViewExtent, zoomFactor, viewportOffset);
+            var oldViewport = BuildViewport(new Rect(Bounds.Size), _scene.ViewExtent, _zoomFactor, _viewportOffset);
             var normalizedX = Math.Clamp((pointer.X - oldViewport.Left) / oldViewport.Width, 0, 1);
             var normalizedY = Math.Clamp((pointer.Y - oldViewport.Top) / oldViewport.Height, 0, 1);
-            var scale = nextZoom / zoomFactor;
+            var scale = nextZoom / _zoomFactor;
             var newSize = new Size(oldViewport.Width * scale, oldViewport.Height * scale);
             var newTopLeft = new Point(
                 pointer.X - (normalizedX * newSize.Width),
                 pointer.Y - (normalizedY * newSize.Height));
             var available = BuildAvailableBounds(new Rect(Bounds.Size));
-            viewportOffset = new Vector(
+            _viewportOffset = new Vector(
                 newTopLeft.X + (newSize.Width / 2) - available.Center.X,
                 newTopLeft.Y + (newSize.Height / 2) - available.Center.Y);
         }
 
-        zoomFactor = nextZoom;
-        if (scene is not null)
-            viewportOffset = ClampViewportOffset(viewportOffset, scene.ViewExtent, zoomFactor);
+        _zoomFactor = nextZoom;
+        if (_scene is not null)
+            _viewportOffset = ClampViewportOffset(_viewportOffset, _scene.ViewExtent, _zoomFactor);
         UpdatePanCursor();
         InvalidateVisual();
         ZoomChanged?.Invoke(this, EventArgs.Empty);
@@ -264,8 +264,8 @@ public sealed class ReplayPaintSurface : Control
     protected override void OnPointerWheelChanged(PointerWheelEventArgs e)
     {
         base.OnPointerWheelChanged(e);
-        if (scene is null || Math.Abs(e.Delta.Y) < 0.01) return;
-        SetZoom(zoomFactor * (e.Delta.Y > 0 ? 1.15 : 1 / 1.15), e.GetPosition(this));
+        if (_scene is null || Math.Abs(e.Delta.Y) < 0.01) return;
+        SetZoom(_zoomFactor * (e.Delta.Y > 0 ? 1.15 : 1 / 1.15), e.GetPosition(this));
         e.Handled = true;
     }
 
@@ -274,12 +274,12 @@ public sealed class ReplayPaintSurface : Control
     {
         base.OnPointerMoved(e);
         var position = e.GetPosition(this);
-        if (_pan.IsPanning && scene is not null)
+        if (_pan.IsPanning && _scene is not null)
         {
-            viewportOffset = ClampViewportOffset(
+            _viewportOffset = ClampViewportOffset(
                 _pan.StartOffset + (position - _pan.Start),
-                scene.ViewExtent,
-                zoomFactor);
+                _scene.ViewExtent,
+                _zoomFactor);
             InvalidateVisual();
             e.Handled = true;
             return;
@@ -314,11 +314,11 @@ public sealed class ReplayPaintSurface : Control
             return;
         }
 
-        if (scene is null || !CanPan(scene.ViewExtent, zoomFactor)) return;
+        if (_scene is null || !CanPan(_scene.ViewExtent, _zoomFactor)) return;
 
         _pan.IsPanning = true;
         _pan.Start = position;
-        _pan.StartOffset = viewportOffset;
+        _pan.StartOffset = _viewportOffset;
         _pan.Pointer = e.Pointer;
         _overlay.LegendHovered = false;
         e.Pointer.Capture(this);
@@ -350,29 +350,29 @@ public sealed class ReplayPaintSurface : Control
         var bounds = new Rect(Bounds.Size);
         context.DrawRectangle(StageBrush, null, bounds);
 
-        if (scene is null) return;
+        if (_scene is null) return;
 
         var available = BuildAvailableBounds(bounds);
-        var viewport = BuildViewport(bounds, scene.ViewExtent, zoomFactor, viewportOffset);
-        var legendViewport = BuildViewport(bounds, scene.ViewExtent, 1, default);
+        var viewport = BuildViewport(bounds, _scene.ViewExtent, _zoomFactor, _viewportOffset);
+        var legendViewport = BuildViewport(bounds, _scene.ViewExtent, 1, default);
 
         using var clip = context.PushClip(bounds);
         context.DrawRectangle(SurfaceBrush, null, viewport);
-        DrawGrid(context, viewport, strongGrid);
-        DrawAxisLabels(context, viewport, scene);
+        DrawGrid(context, viewport, _strongGrid);
+        DrawAxisLabels(context, viewport, _scene);
 
         var transition = LoopCrossfadeProgress();
         if (_crossfade.OutgoingScene is { } previous)
         {
-            var previousViewport = BuildViewport(bounds, previous.ViewExtent, zoomFactor, viewportOffset);
+            var previousViewport = BuildViewport(bounds, previous.ViewExtent, _zoomFactor, _viewportOffset);
             var outgoingTrailBatches = _crossfade.OutgoingTrailBatches;
             DrawSceneContacts(context, previousViewport, available, previous, outgoingTrailBatches, 1 - transition);
         }
-        DrawSceneContacts(context, viewport, available, scene, sceneTrailBatches, transition);
+        DrawSceneContacts(context, viewport, available, _scene, _sceneTrailBatches, transition);
         _legendPainter.Draw(
             context,
             legendViewport,
-            scene,
+            _scene,
             Mode,
             new ReplayLegendBrushes(LabelSurfaceBrush, HoverLabelSurfaceBrush, AxisBrush, AxisLabelBrush, LabelTextBrush),
             ContactColor);
@@ -429,7 +429,7 @@ public sealed class ReplayPaintSurface : Control
                 data.Center.Y,
                 data.Width,
                 data.Height,
-                labelAnchors.TryGetValue(data.Contact.Id, out var previousAnchor)
+                _labelAnchors.TryGetValue(data.Contact.Id, out var previousAnchor)
                     ? previousAnchor
                     : null);
         }
@@ -502,8 +502,8 @@ public sealed class ReplayPaintSurface : Control
 
     private void UpdatePanCursor()
     {
-        Cursor = _pan.IsPanning || (scene is not null && CanPan(scene.ViewExtent, zoomFactor))
-            ? PanCursor
+        Cursor = _pan.IsPanning || (_scene is not null && CanPan(_scene.ViewExtent, _zoomFactor))
+            ? _panCursor
             : null;
     }
 
@@ -553,7 +553,7 @@ public sealed class ReplayPaintSurface : Control
         var center = Project(viewport, scene, contact.X, contact.Y);
         var color = ContactColor(contact.Id);
         var idBrush = new SolidColorBrush(color);
-        if (highlightedContactId == contact.Id)
+        if (_highlightedContactId == contact.Id)
         {
             context.DrawEllipse(null, new Pen(LabelTextBrush, 1.5), center, 19, 19);
             context.DrawEllipse(null, new Pen(idBrush, 2), center, 23, 23);

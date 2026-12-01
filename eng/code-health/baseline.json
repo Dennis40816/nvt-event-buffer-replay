@@ -3038,16 +3038,6 @@
       "symbol": "CA1859"
     },
     {
-      "syntaxHash": "2e1fda525bb7be7bb50ec7c2293242b8c8f5e9483dc48b6c8a1dc6237d3d577c",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Analysis/TouchReplaySession.cs",
-      "rule": "CA1859",
-      "count": 1,
-      "member": "Nvt.Replay.Analysis.TouchReplaySession`1.BuildTimeline(IReadOnlyList<TouchReplayFrameProjection>,TimeSpan,TouchReplayOptions)",
-      "project": "Nvt.Replay.Analysis",
-      "symbol": "CA1859"
-    },
-    {
       "syntaxHash": "8b7968993e4f80253cc8809a1b4d83add09ff69a4c070e091c076fbbf2b0e8e2",
       "owner": "NFU",
       "path": "src/Nvt.Replay.Analysis/TouchReplaySession.cs",
@@ -3165,16 +3155,6 @@
       "count": 1,
       "member": "Nvt.Replay.Avalonia.Tests.MainWindowLayoutTests.Rapid_speed_changes_replace_playback_without_leaking_a_stale_runner()",
       "project": "Nvt.Replay.Avalonia.Tests",
-      "symbol": "CA1861"
-    },
-    {
-      "syntaxHash": "5904cf1f6ad860c9506d8786f1053b853509e1c90e08099f7b0efced58b6a2b7",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Sources/AcuteDecodedI2cAdapter.cs",
-      "rule": "CA1861",
-      "count": 1,
-      "member": "Nvt.Replay.Sources.AcuteDecodedI2cAdapter.CandidateDelimiters(string,string)",
-      "project": "Nvt.Replay.Sources",
       "symbol": "CA1861"
     },
     {
@@ -4028,236 +4008,6 @@
       "symbol": "IDE1006"
     },
     {
-      "syntaxHash": "fbb189690f2e03d5cb96fee30f70f91a55fcc4502be8f11cfd3b220d94cead0f",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/AnalysisHeatmapSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.AnalysisHeatmapSurface.fields:ColorBarBrush",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "0146f58597bb31e7dcfff47705de0fba081dcddf8d29ee9974609204a35f74d9",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/AnalysisHeatmapSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.AnalysisHeatmapSurface.fields:DarkLabelBrush",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "bcb698b5e2a587fa0241b5fa6bedc3d360b1de2ad9324c5258a50ee6f1c521e8",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/AnalysisHeatmapSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.AnalysisHeatmapSurface.fields:hotspot",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "5ac56e612fddc5bc6d6b5ccdda329e6988a79087451eaddb466d49d4d5f99091",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/AnalysisHeatmapSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.AnalysisHeatmapSurface.fields:hoveredCell",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "78d2803eaaa345e57205251487ea0f7e8148da8eb2b85a495d58835ad17de224",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/AnalysisHeatmapSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.AnalysisHeatmapSurface.fields:LightLabelBrush",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "79af5a44fe518613fbfb15916f0e334c35af739dcee9f3b805cd081c5617fc85",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/AnalysisHeatmapSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.AnalysisHeatmapSurface.fields:Palette",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "3df52995b4ae368864d8a48352f84e825fa45f2963fa0e45d5b65ecc5eede7f3",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/RegisterActivitySurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.RegisterActivitySurface.fields:activities",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "cf4fe59f6f27b1891ec9d3c150054280ef746614bb5d4b5e6b75be44ff43da6b",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/RegisterActivitySurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.RegisterActivitySurface.fields:maximumIndex",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "40b649fd0ac719fc2cedb04516bdabadf4c92ea857af925ba4efab4206fbb1a7",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/RegisterActivitySurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.RegisterActivitySurface.fields:minimumIndex",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "ad760d3029e462688a20c56909f6aa8dd0eed1ed6afd9887e91f3820ab96485f",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/RegisterActivitySurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.RegisterActivitySurface.fields:selectedStableId",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "7286c7a7f0f37e6cafe030d424930c8c3bcf99f9d877496392472aabfe332bb8",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayPaintSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.ReplayPaintSurface.fields:DarkPalette",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "e9b69c42a69c0e88ccaeba83d21490805b756716d6a9c67e102c6798d4797b5c",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayPaintSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.ReplayPaintSurface.fields:highlightedContactId",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "7c1709267774e7d76e19a3924f631785134d12f43305f1bc3dc38ccfebc474fb",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayPaintSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.ReplayPaintSurface.fields:labelAnchors",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "3597bd1b7538028a27d426065c926b651d51c2c899128525d459b79e0424f946",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayPaintSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.ReplayPaintSurface.fields:labelAnchorsAdvancedForScene",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "64e534deaf15c544c734236b732519299eb0fb66afc0591a07b19de134c8c136",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayPaintSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.ReplayPaintSurface.fields:LightPalette",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "981bf2c9bd4acb9440741a54f5b5d73ff6342c7b55771e1e09d75d5ca2167b9f",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayPaintSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.ReplayPaintSurface.fields:loopCrossfadeTimer",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "2fb914c9161349c0392b6b85924a470ca2ec56f03877937f4d05d62e11912e84",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayPaintSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.ReplayPaintSurface.fields:PanCursor",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "87f6895394d88ce6ea161380f0787a489dc39247002c9c238b8f8dffef62bc94",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayPaintSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.ReplayPaintSurface.fields:scene",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "110d66631e0f16c06f2a4edcfc72d96262c52aaa49cad1cccdd9bc01d25d5e13",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayPaintSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.ReplayPaintSurface.fields:sceneTrailBatches",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "961b8281a583158af57a6f45afffa9fa9435f86ab528bef871f19d227b0f5131",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayPaintSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.ReplayPaintSurface.fields:strongGrid",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "9e556ccca5be4537d3f90cdccb63a690096b2609772f9e70b08f9eea0f73ae9d",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayPaintSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.ReplayPaintSurface.fields:trailBatchCache",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "b0b872b62448955711120f76ee32ae51b18e0b003b73ad0e48faf2566da6d324",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayPaintSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.ReplayPaintSurface.fields:viewportOffset",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "bad1d30d116f1da4f627c62e5f0fdf8af8f56571bfc2aff9e53d3dfa506b0f07",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Controls/ReplayPaintSurface.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Controls.ReplayPaintSurface.fields:zoomFactor",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
       "syntaxHash": "80016314b1661dd0a6a7e60e6224dd2b7873fe5c9fcdd8675f9b207a383be024",
       "owner": "NFU",
       "path": "src/Nvt.Replay.Avalonia/Controls/ReplayVideoPreviewSurface.cs",
@@ -4298,26 +4048,6 @@
       "symbol": "IDE1006"
     },
     {
-      "syntaxHash": "329437d1cc4ecb32941ec0bf902bee20ec99e2613785a05cdb979239500a4800",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/EventSuppression.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.EventSuppressionScope.fields:depth",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "2c7043c728c08eeea882a2dcbad401ea6a2ab390f5748f8e45b200d3f2973c33",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/EventSuppression.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.EventSuppressionScope.Scope.fields:owner",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
       "syntaxHash": "cbbba880481ec992068e223a3c81850cf6635cbc37b015b755586842d6830f6c",
       "owner": "NFU",
       "path": "src/Nvt.Replay.Avalonia/MainWindow.Capture.cs",
@@ -4334,46 +4064,6 @@
       "rule": "IDE1006",
       "count": 1,
       "member": "Nvt.Replay.Avalonia.MainWindow.fields:CaptureSetupEventVersions",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "c4a5cde4b4a8f6b35bb96482fdcc58a717c0f528208084184d507d4d4cdf4699",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.Settings.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.MainWindow.fields:comboBoxDismissHandlersAttached",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "fef84d7b7badb481ccaefdccb11caa3446ce96af7ff3acf6e051d5a9fb97bccd",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.CaptureSetup.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.MainWindow.fields:configuringCaptureSetup",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "449e113b04158076e98c41a88661382a74d2e32b759d76ea026baed6c3e99be4",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.Capture.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.MainWindow.fields:configuringEventVersion",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "a4c69401c158269c769314f6843d333b6d2ee39e55c657e86635a1e1958db197",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.Output.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.MainWindow.fields:configuringOutputRange",
       "project": "Nvt.Replay.Avalonia",
       "symbol": "IDE1006"
     },
@@ -4404,26 +4094,6 @@
       "rule": "IDE1006",
       "count": 1,
       "member": "Nvt.Replay.Avalonia.MainWindow.fields:configuringSourceChoice",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "98e6e27ab7ece34de7eb7eea38ae12b48ab83592e0788e592777990040d5a797",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.Output.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.MainWindow.fields:currentOutputReport",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "0aa27e119182942161cae27c43c4c108dae611f2e71edcc85e6330bc7272a674",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.Paint.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.MainWindow.fields:DefaultPaintExtent",
       "project": "Nvt.Replay.Avalonia",
       "symbol": "IDE1006"
     },
@@ -4484,66 +4154,6 @@
       "rule": "IDE1006",
       "count": 1,
       "member": "Nvt.Replay.Avalonia.MainWindow.fields:playbackController",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "48545cbc7fb8c62eeb6eed2f480ca77034c6f076cc90cf5d493467aee3b4827f",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.ReviewInspector.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.MainWindow.fields:PlaybackDetailPresentationInterval",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "fbb6423f3633a3ab51b17ba4ef8c6fbf9c00b06d073ddc4c13b5f9a044ea4f3e",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.Settings.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.MainWindow.fields:synchronizingAutoPauseControls",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "d9e1f76e4b5a3ecb9378af67fa240fdf53b8f81c6ebac35ece9cc9c819f20bf2",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.Playback.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.MainWindow.fields:synchronizingLoopControls",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "2f69b2d66cb4c32381b4e01735b6104486603fdbc013b7d27da5fe3c70fe20e3",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.Paint.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.MainWindow.fields:synchronizingPaintControls",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "87399174bd8978059f91b71828749a82193f499a37136f1d0b820153cec26ad4",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.ReviewInspector.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.MainWindow.fields:synchronizingPaintMarkerSelection",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "860c46751acfb0ed9ab9ffaac0503aca589f7bd1e6c8cbfbc03968e2928d4eb3",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/MainWindow.ReviewInspector.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.MainWindow.fields:synchronizingReviewSelection",
       "project": "Nvt.Replay.Avalonia",
       "symbol": "IDE1006"
     },
@@ -4638,16 +4248,6 @@
       "symbol": "IDE1006"
     },
     {
-      "syntaxHash": "c2db965037be4f7bcc92d724baaf2e63d201c49184d6c5d6d54acbd3a7cfe744",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/RawExplorerRows.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.ViewModels.RawRecordRow.fields:isExpanded",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
       "syntaxHash": "ba6c72aad0443d8efeb80ba2919aeb2d8c1426994570160eb4c64f8a7672763e",
       "owner": "NFU",
       "path": "src/Nvt.Replay.Avalonia/ViewModels/ReviewInspectorWorkspace.cs",
@@ -4674,96 +4274,6 @@
       "rule": "IDE1006",
       "count": 1,
       "member": "Nvt.Replay.Avalonia.ViewModels.ReviewInspectorWorkspace.fields:frames",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "2d96768b6dc6f5243ff845c9dc9db7d9d0ed897cddc471e9051c7d821b94274e",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/ReviewInspectorWorkspace.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.ViewModels.ReviewInspectorWorkspace.fields:logicalIndexBySourceId",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "4b474b662d297f58ca5beaf04560ecffa7ac1a83453f46768ccbea02662a07af",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/ReviewInspectorWorkspace.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.ViewModels.ReviewInspectorWorkspace.fields:markers",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "455b56bcd4b789390533ba473e66535a4ee7a8f73bc765982ca1e6275ce11e2d",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/ReviewInspectorWorkspace.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.ViewModels.ReviewInspectorWorkspace.fields:markerView",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "877cd9c8027ed517d5e76994ecc4072562ff9b1e1ca93609529a14fd80999bf7",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/ReviewInspectorWorkspace.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.ViewModels.ReviewInspectorWorkspace.fields:registerAnnotations",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "056b2862e3e05db291fb6362a32a2d60b02bec701b4e865dcb0e9c88b63f4af9",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/ReviewInspectorWorkspace.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.ViewModels.ReviewInspectorWorkspace.fields:renderMode",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "e2bf2997240346361c8d7473ef47d32b0edc9411daac533875e6318e212618f0",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/ReviewInspectorWorkspace.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.ViewModels.ReviewInspectorWorkspace.fields:reviewOptions",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "df13c5981cb5e72a5e11fa46dca661aaa7a1fa9fba6d7a63b62e25565cbe16d0",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/ReviewInspectorWorkspace.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.ViewModels.ReviewInspectorWorkspace.fields:reviewSession",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "e34378b061d2041802c7c8e704ff18c32598359638e19920c8b7530c130f5e7c",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/ViewModels/ReviewInspectorWorkspace.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.ViewModels.ReviewInspectorWorkspace.fields:timeProvider",
-      "project": "Nvt.Replay.Avalonia",
-      "symbol": "IDE1006"
-    },
-    {
-      "syntaxHash": "640760f12a8142ac4a1b7f88f2ae29086b5cde4cada6d862798feddfc893aaba",
-      "owner": "NFU",
-      "path": "src/Nvt.Replay.Avalonia/Views/SettingsView.axaml.cs",
-      "rule": "IDE1006",
-      "count": 1,
-      "member": "Nvt.Replay.Avalonia.Views.SettingsView.fields:synchronizingPlaybackPreferences",
       "project": "Nvt.Replay.Avalonia",
       "symbol": "IDE1006"
     },
